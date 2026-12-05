@@ -1,4 +1,4 @@
-/* Mun'um Fragrances — app logic. Reads window.BRAND / PRODUCTS / FAMILIES /
+/* Munum Fragrances — app logic. Reads window.BRAND / PRODUCTS / FAMILIES /
    PLACEHOLDER_CONTENT from data.js. No build step, no dependencies. */
 (function () {
   "use strict";

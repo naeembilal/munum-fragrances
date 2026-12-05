@@ -1,5 +1,5 @@
 /* ==========================================================================
-   MUN'UM FRAGRANCES — SITE DATA  (edit this file; no layout code needs to change)
+   MUNUM FRAGRANCES — SITE DATA  (edit this file; no layout code needs to change)
 
    Sections
    1. BRAND      – name, strings, currency, cart limits
@@ -12,7 +12,7 @@
 
 /* 1. BRAND ---------------------------------------------------------------- */
 window.BRAND = {
-  name: "Mun'um Fragrances",
+  name: "Munum Fragrances",
   wordmark: "MUNUM",
   wordmarkSub: "FRAGRANCES",
   origin: "Made in Pakistan",
@@ -125,7 +125,7 @@ window.PRODUCTS = [
     families: ["aquatic", "citrus", "woody"],
     mood: "Energised",
     // Text below is transcribed from the Axion box's back panel (photo from the client).
-    scentProfile: "An invigorating high-performance aquatic hybrid. Axion captures the fresh ocean breeze and crisp fig leaf of Infinite Aqua at 70%, seamlessly elevated by a 30% infusion of Bleu de Chanel's dark cedarwood, mint, and incense backbone. Formulated at a refined 25% Extrait de Parfum strength, it delivers a magnetic fresh executive sillage built for all-day wear.",
+    scentProfile: "An invigorating high-performance aquatic hybrid. Axion captures the fresh ocean breeze and crisp fig leaf of Infinite Aqua, seamlessly elevated by a dark cedarwood, mint, and incense backbone. Formulated at a refined 30% Extrait de Parfum strength, it delivers a magnetic fresh executive sillage built for all-day wear.",
     notes: {
       top:   ["Ocean Breeze", "Crisp Fig Leaf", "Grapefruit", "Zesty Lemon", "Mint"],
       heart: ["Water Lily", "Lavender", "Nutmeg", "Pink Pepper", "Ginger"],
@@ -202,12 +202,12 @@ window.PLACEHOLDER_CONTENT = {
     eyebrow: "The House",
     title: "Engineered with intent. Crafted in Pakistan.",
     paragraphs: [
-      "Every Mun'um fragrance begins with a person and an entrance: the executive, the host, the one who walks in and changes the room. We build each scent around that moment, then refine it until it holds.",
+      "Every Munum fragrance begins with a person and an entrance: the executive, the host, the one who walks in and changes the room. We build each scent around that moment, then refine it until it holds.",
       "Our Extrait de Parfum compositions are built on a rich 30% Extrait base and presented in an elegant flacon, composed to last from the first spray to the last handshake.",
-      "Crafted by Mun'um Fragrances, Made in Pakistan."
+      "Crafted by Munum Fragrances, Made in Pakistan."
     ],
     pillars: [
-      { k: "25-30%", v: "Extrait strength", note: "As stated on each box" },
+      { k: "30%", v: "Extrait strength", note: "Across the range" },
       { k: "50 ml", v: "Extrait de Parfum", note: "100 ml arriving soon" },
       { k: "6", v: "Signature scents", note: "Two for her, four for him" }
     ]

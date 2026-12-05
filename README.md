@@ -1,4 +1,4 @@
-# Mun'um Fragrances — storefront
+# Munum Fragrances — storefront
 
 Static, dependency-free single-page site (HTML + CSS + vanilla JS). No build step.
 
@@ -33,14 +33,14 @@ Opening `index.html` directly also works. Fonts are self-hosted in `assets/fonts
 - **Images:** replace `assets/<id>.jpg` (562x832 portrait works best).
 
 ## Source vs placeholder content
-- **From the PDF:** product names, audience, "EXTRAIT DE PARFUM", scent profiles, notes, occasions, taglines, ingredients, caution text, "Crafted by Mun'um Fragrances · Made in Pakistan", 30% Extrait and 70% vol. alcohol figures.
+- **From the PDF:** product names, audience, "EXTRAIT DE PARFUM", scent profiles, notes, occasions, taglines, ingredients, caution text, "Crafted by Munum Fragrances · Made in Pakistan", 30% Extrait and 70% vol. alcohol figures.
 - **Editorial (ours):** scent `family`/`families`/`mood`, the `FAMILIES` block, hero headline and tagline.
 - **Placeholder (replace):** all prices (PKR 9,500 each), `PLACEHOLDER_CONTENT` (story copy, reviews, shipping line), footer links, social URLs (`href="#"`).
 
 ### PDF corrections made
 - The PDF's text layer has clipped first letters: "EART NOTES" is shown as **Heart**, "lcohol Denat." as **Alcohol Denat.**
 - Size labels read `50 ML / 1.7 FL. OZ.` (the PDF renders the separator as a glyph that extracts as "E", probably the estimated-quantity sign ℮). Change `label` in `SIZES()` if you want that symbol.
-- Axion and So What copy is transcribed from photos of the real box back panels. Axion's box says 25% Extrait while other copy says 30%; confirm with the client. The So What and Axion box images are crops from sofa photos; swap in flat artwork when available.
+- Axion and So What copy is transcribed from photos of the real box back panels. Extrait strength is 30% range-wide (decided; Axion's box back panel prints 25%, so the box art will need reprinting or confirming). The third-party fragrance name was removed from Axion's copy. The So What and Axion box images are crops from sofa photos; swap in flat artwork when available.
 - The "bottle" images are photos on a sofa shown in an arch frame. A true cut-out or multi-angle bottle (for a real 360° spin) needs new photos.
 
 ## Cart behaviour and error handling
