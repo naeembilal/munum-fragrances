@@ -203,7 +203,7 @@ window.PLACEHOLDER_CONTENT = {
     title: "Engineered with intent. Crafted in Pakistan.",
     paragraphs: [
       "Every Mun'um fragrance begins with a person and an entrance: the executive, the host, the one who walks in and changes the room. We build each scent around that moment, then refine it until it holds.",
-      "Our Extrait de Parfum compositions are built on a rich 30% Extrait base and presented in a flacon of your choice of size, composed to last from the first spray to the last handshake.",
+      "Our Extrait de Parfum compositions are built on a rich 30% Extrait base and presented in an elegant flacon, composed to last from the first spray to the last handshake.",
       "Crafted by Mun'um Fragrances, Made in Pakistan."
     ],
     pillars: [
