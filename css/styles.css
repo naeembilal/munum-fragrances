@@ -409,7 +409,7 @@ h1{line-height:.98}
 
 .cf-nav{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--frame-dark);background:rgba(14,13,12,.55);color:var(--gold);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);z-index:20;transition:background .3s,border-color .3s}
 .cf-nav:hover{border-color:var(--gold);background:rgba(212,175,106,.14)}
-.cf-dots{display:flex;gap:0;justify-content:center;margin-top:.9rem}
+.cf-dots{display:flex;gap:0;justify-content:center;margin-top:calc(var(--w)*.16 + .4rem)}   /* clears the bottle badge, which hangs below the scaled centre box */
 .cf-dot{width:32px;height:32px;display:grid;place-items:center;background:none;border:0;cursor:pointer;padding:0}
 .cf-dot span{width:8px;height:8px;border-radius:50%;background:rgba(246,239,226,.35);transition:background .3s,transform .3s}
 .cf-dot[aria-current=true] span{background:var(--gold);transform:scale(1.5)}
@@ -455,7 +455,8 @@ h1{line-height:.98}
 
 /* short laptop screens: tighten the hero so the buy row stays on the first screen */
 @media (min-width:901px) and (max-height:780px){
-  .hero{padding-top:98px;padding-bottom:16px}
+  .hero{padding-top:98px;padding-bottom:4px}
+  .cf-dots{margin-top:calc(var(--w)*.16 + .1rem)}
   .cf-tag{display:none}
   .cf-panel{min-height:0}
   .cf-name{font-size:2.3rem;margin:.15rem 0 .5rem}
@@ -474,7 +475,6 @@ h1{line-height:.98}
   .nav.open{opacity:1;transform:none;visibility:visible}
   .nav a{padding:1.1rem 0;border-bottom:1px solid var(--line-dark);font-size:.85rem}
   .hero{padding-top:92px;min-height:0;--w:clamp(150px,30vw,230px)}
-  .cf-dots{margin-top:1.3rem}
   .cf-nav{position:absolute;top:42%;width:42px;height:42px}
   .cf-nav:first-child{left:6px}
   .cf-nav:last-of-type{right:6px}
