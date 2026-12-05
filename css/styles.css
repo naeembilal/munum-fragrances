@@ -453,6 +453,15 @@ h1{line-height:.98}
 
 .card-foot .btn{white-space:nowrap;padding-inline:1.1rem}
 
+/* short laptop screens: tighten the hero so the buy row stays on the first screen */
+@media (min-width:901px) and (max-height:780px){
+  .hero{padding-top:98px;padding-bottom:16px}
+  .cf-tag{display:none}
+  .cf-panel{min-height:0}
+  .cf-name{font-size:2.3rem;margin:.15rem 0 .5rem}
+  .cf-buy{margin-top:.4rem}
+}
+
 /* ---------- responsive ---------- */
 @media (max-width:1100px){
   .rev-grid{grid-template-columns:repeat(2,1fr)}
@@ -465,6 +474,7 @@ h1{line-height:.98}
   .nav.open{opacity:1;transform:none;visibility:visible}
   .nav a{padding:1.1rem 0;border-bottom:1px solid var(--line-dark);font-size:.85rem}
   .hero{padding-top:92px;min-height:0;--w:clamp(150px,30vw,230px)}
+  .cf-dots{margin-top:1.3rem}
   .cf-nav{position:absolute;top:42%;width:42px;height:42px}
   .cf-nav:first-child{left:6px}
   .cf-nav:last-of-type{right:6px}
