@@ -373,6 +373,21 @@ h1{line-height:.98}
 .drawer{border-left:1px solid var(--frame-dark)}
 .drawer-foot{border-top:1px solid var(--frame-dark)}
 
+/* hero stack on laptop/desktop: two rows so every box name stays readable (mobile keeps its own layout) */
+@media (min-width:901px){
+  .hero-stage{height:min(72vh,660px)}
+  .h-box{width:clamp(120px,13vw,200px)}
+  .b1{left:0;top:6%;transform:rotate(-6deg)}
+  .b2{left:33%;top:0;transform:rotate(-2deg)}
+  .b3{left:64%;top:5%;width:clamp(128px,14vw,216px);transform:rotate(4deg)}
+  .b4{left:14%;top:50%;transform:rotate(-3deg)}
+  .b5{left:52%;top:49%;transform:rotate(5deg)}
+}
+
+/* discover thumbnails are <button>s: pin content to the top so a one-line label doesn't sit lower than a two-line one */
+.mini{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start}
+.mini .thumb{width:100%}
+
 /* touch targets and minimum text size */
 .nav a{padding:.8rem 0}
 .nav a::after{bottom:.35rem}
