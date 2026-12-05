@@ -45,8 +45,25 @@
   }
 
   /* ---------------- cart store ---------------- */
-  var cart = {};   // { productId: qty }
+  var cart = {};   // { "productId@ml": qty }
   var storageOK = true;
+
+  // Sizes: each product has a sizes[] list (data.js). A size can be listed but not yet orderable.
+  var selSize = {};   // productId -> chosen ml
+  function orderable(s) { return s.available !== false && s.price != null; }
+  function firstOrderable(p) { return p.sizes.filter(orderable)[0] || p.sizes[0]; }
+  function curSize(p) {
+    return p.sizes.filter(function (s) { return s.ml === selSize[p.id] && orderable(s); })[0] || firstOrderable(p);
+  }
+  function lineKey(id, ml) { return id + "@" + ml; }
+  // "she-rules@50" -> { p, s, key }. A legacy cart key without "@" maps to the first orderable size.
+  function parseKey(k) {
+    k = String(k);
+    var at = k.lastIndexOf("@"), id = at < 0 ? k : k.slice(0, at), p = byId[id];
+    if (!p) return null;
+    var s = at < 0 ? firstOrderable(p) : p.sizes.filter(function (x) { return x.ml === parseInt(k.slice(at + 1), 10); })[0];
+    return s && orderable(s) ? { p: p, s: s, key: lineKey(id, s.ml) } : null;
+  }
 
   function loadCart() {
     try {
@@ -54,9 +71,9 @@
       if (!raw) return;
       var data = JSON.parse(raw);
       if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("bad shape");
-      Object.keys(data).forEach(function (id) {
-        var q = parseInt(data[id], 10);
-        if (byId[id] && q > 0) cart[id] = Math.min(q, B.maxQtyPerItem);
+      Object.keys(data).forEach(function (k) {
+        var q = parseInt(data[k], 10), it = parseKey(k);
+        if (it && q > 0) cart[it.key] = Math.min((cart[it.key] || 0) + q, B.maxQtyPerItem);
       });
     } catch (e) {
       cart = {};
@@ -77,21 +94,21 @@
     el.textContent = msg; el.hidden = !msg;
   }
 
-  function add(id, qty) {
-    var p = byId[id];
-    if (!p) { toast("Sorry, that product is no longer available.", true); return false; }
-    qty = qty || 1;
-    var next = (cart[id] || 0) + qty;
+  function add(key, qty) {
+    var it = parseKey(key);
+    if (!it) { toast("Sorry, that fragrance or size isn't available.", true); return false; }
+    key = it.key; qty = qty || 1;
+    var next = (cart[key] || 0) + qty;
     if (next > B.maxQtyPerItem) {
       var msg = "You can order up to " + B.maxQtyPerItem + " of each fragrance.";
       cartError(msg); toast(msg, true); return false;
     }
-    if (next < 1) { delete cart[id]; } else { cart[id] = next; }
+    if (next < 1) { delete cart[key]; } else { cart[key] = next; }
     cartError("");
     saveCart(); renderCart(); updateCount(true);
     return true;
   }
-  function remove(id) { delete cart[id]; cartError(""); saveCart(); renderCart(); updateCount(); }
+  function remove(key) { delete cart[key]; cartError(""); saveCart(); renderCart(); updateCount(); }
 
   var cartCount = $("#cartCount"), cartBtn = $("#cartBtn");
   function updateCount(bump) {
@@ -104,13 +121,33 @@
   }
 
   /* ---------------- product cards ---------------- */
-  function priceHTML(p) {
-    return '<span class="price">' + money(p.price) + (p.priceIsPlaceholder ? "<small>Placeholder price*</small>" : "") + "</span>";
+  function priceInner(p) {
+    var s = curSize(p);
+    return orderable(s) ? money(s.price) + (s.priceIsPlaceholder ? "<small>Placeholder price*</small>" : "") : "Coming soon";
+  }
+  function priceHTML(p) { return '<span class="price" data-price-for="' + p.id + '">' + priceInner(p) + "</span>"; }
+  function sizeChips(p) {
+    var cur = curSize(p).ml;
+    return '<div class="sizes" role="group" aria-label="Size for ' + esc(p.name) + '">' + p.sizes.map(function (s) {
+      var ok = orderable(s);
+      return '<button class="chip" type="button" data-size="' + p.id + '" data-ml="' + s.ml + '" aria-pressed="' + (s.ml === cur) + '"' + (ok ? "" : " disabled") + ">" +
+        s.ml + " ml" + (ok ? "" : "<small>Soon</small>") + "</button>";
+    }).join("") + "</div>";
   }
   function syncAddBtn(btn) {
     if (btn.classList.contains("done")) return;
-    var n = cart[btn.dataset.id] || 0;
+    var p = byId[btn.dataset.id], s = curSize(p);
+    if (!orderable(s)) { btn.disabled = true; btn.textContent = "Coming soon"; return; }
+    btn.disabled = false;
+    var n = cart[lineKey(p.id, s.ml)] || 0;
     btn.textContent = n >= B.maxQtyPerItem ? "Limit reached (" + n + ")" : n ? "Add another (" + n + ")" : "Add to cart";
+  }
+  function pickSize(id, ml) {
+    var p = byId[id]; if (!p) return;
+    selSize[id] = ml;
+    $$('[data-size="' + id + '"]').forEach(function (c) { c.setAttribute("aria-pressed", String(parseInt(c.dataset.ml, 10) === curSize(p).ml)); });
+    $$('[data-price-for="' + id + '"]').forEach(function (el) { el.innerHTML = priceInner(p); });
+    $$('.add[data-id="' + id + '"]').forEach(syncAddBtn);
   }
 
   function renderGrid() {
@@ -119,6 +156,7 @@
         '<button class="card-media" type="button" data-open="' + p.id + '" aria-label="View details for ' + esc(p.name) + '">' +
           '<span class="badge">' + esc(p.audience) + '</span>' +
           '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' ' + esc(p.type.toLowerCase()) + ' box, ' + esc(p.palette.label.toLowerCase()) + '" width="562" height="832" loading="lazy">' +
+          '<span class="bt"><img src="' + esc(p.bottle) + '" alt="" width="420" height="600" loading="lazy"></span>' +
         '</button>' +
         '<div class="card-body">' +
           '<div class="card-top"><h3>' + esc(p.name) + '</h3>' +
@@ -126,7 +164,7 @@
             p.palette.colors.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join("") + '</span></div>' +
           '<p class="family">' + esc(p.family) + " &middot; " + esc(p.type) + '</p>' +
           '<p class="tag">' + esc(p.tagline) + '</p>' +
-          '<p class="size">' + esc(p.size) + '</p>' +
+          sizeChips(p) +
           '<button class="link-more" type="button" data-open="' + p.id + '">View notes</button>' +
           '<div class="card-foot">' + priceHTML(p) +
             '<button class="btn add" type="button" data-id="' + p.id + '">Add to cart</button></div>' +
@@ -143,11 +181,12 @@
     var rows = [["Top", p.notes.top], ["Heart", p.notes.heart], ["Base", p.notes.base]];
     $("#productBody").innerHTML =
       '<div class="pd" style="' + grad(p) + '">' +
-        '<div class="pd-media"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' box" width="562" height="832"></div>' +
+        '<div class="pd-media"><div class="pd-stack"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' box" width="562" height="832">' +
+          '<span class="bt"><img src="' + esc(p.bottle) + '" alt="' + esc(p.name) + ' bottle" width="420" height="600"></span></div></div>' +
         '<div class="pd-info">' +
           '<p class="pd-type">' + esc(p.type) + " &middot; " + esc(p.audience) + '</p>' +
           '<h2 id="pdName">' + esc(p.name) + '</h2>' +
-          '<p class="pd-family">' + esc(p.family) + " &middot; " + esc(p.size) + '</p>' +
+          '<p class="pd-family">' + esc(p.family) + '</p>' +
           '<h4>Scent profile</h4><p class="profile">' + esc(p.scentProfile) + '</p>' +
           '<h4>Fragrance notes</h4><dl class="pyramid">' + rows.map(function (r) {
             return "<div><dt>" + r[0] + "</dt><dd>" + r[1].map(esc).join(", ") + "</dd></div>";
@@ -156,6 +195,7 @@
           '<p class="profile pd-tagline">' + esc(p.tagline) + '</p>' +
           '<h4>Ingredients</h4><p class="ingr">' + esc(p.ingredients) + '</p>' +
           '<div class="caution"><b>Caution</b><p>' + B.caution.map(esc).join(" ") + '</p></div>' +
+          '<h4>Size</h4>' + sizeChips(p) +
           '<div class="pd-buy">' + priceHTML(p) + '<button class="btn btn-ink add" type="button" data-id="' + p.id + '">Add to cart</button></div>' +
         '</div></div>';
     $$(".add", pDlg).forEach(syncAddBtn);
@@ -171,14 +211,16 @@
       box.innerHTML = '<div class="empty"><b>Your cart is empty</b>Discover a fragrance to begin.</div>';
     } else {
       box.innerHTML = ids.map(function (id) {
-        var p = byId[id], q = cart[id], line = p.price * q; sub += line; if (p.priceIsPlaceholder) ph = true;
+        var it = parseKey(id); if (!it) return "";
+        var p = it.p, s = it.s, q = cart[id], line = s.price * q, nm = esc(p.name) + " " + s.ml + " ml";
+        sub += line; if (s.priceIsPlaceholder) ph = true;
         return '<div class="line-item" style="' + grad(p) + '">' +
           '<div class="th" style="background:linear-gradient(145deg,var(--a1),var(--a2),var(--a3))"><img src="' + esc(p.image) + '" alt=""></div>' +
-          '<div><b>' + esc(p.name) + '</b><small>' + esc(p.size) + '</small>' +
-            '<div class="qty"><button type="button" data-dec="' + id + '" aria-label="Decrease quantity of ' + esc(p.name) + '">&minus;</button>' +
+          '<div><b>' + esc(p.name) + '</b><small>' + esc(s.label) + '</small>' +
+            '<div class="qty"><button type="button" data-dec="' + id + '" aria-label="Decrease quantity of ' + nm + '">&minus;</button>' +
             '<span aria-live="polite">' + q + '</span>' +
-            '<button type="button" data-inc="' + id + '" aria-label="Increase quantity of ' + esc(p.name) + '">+</button></div></div>' +
-          '<div class="line-end">' + money(line) + '<button class="rm" type="button" data-rm="' + id + '" aria-label="Remove ' + esc(p.name) + ' from cart">Remove</button></div></div>';
+            '<button type="button" data-inc="' + id + '" aria-label="Increase quantity of ' + nm + '">+</button></div></div>' +
+          '<div class="line-end">' + money(line) + '<button class="rm" type="button" data-rm="' + id + '" aria-label="Remove ' + nm + ' from cart">Remove</button></div></div>';
       }).join("");
     }
     $("#cartSubtotal").textContent = money(sub);
@@ -275,14 +317,156 @@
     });
   }
 
+  /* ---------------- hero coverflow ---------------- */
+  var cf = { i: 0, n: P.length, drag: false, moved: false };
+  var heroEl = $(".hero"), stageEl = $("#cfStage"), panelEl = $("#cfPanel"), dotsEl = $("#cfDots"), motifEl = $("#motif"), statusEl = $("#cfStatus");
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var MOTIF_COUNT = 14;
+
+  function offset(i) {   // shortest signed distance on the loop, in [-n/2, n/2)
+    var h = cf.n / 2;
+    return ((i - cf.i + h) % cf.n + cf.n) % cf.n - h;
+  }
+  function pal(p) { var c = p.palette.colors; return "--p1:" + c[0] + ";--p2:" + c[1] + ";--p3:" + c[2]; }
+
+  function buildHero() {
+    if (!stageEl) return;
+    stageEl.innerHTML = P.map(function (p, i) {
+      var mist = "";
+      for (var k = 0; k < 10; k++) mist += '<i style="--k:' + k + '"></i>';
+      return '<button class="cf-item" type="button" data-i="' + i + '" style="' + pal(p) + '" aria-label="' + esc(p.name) + ", " + esc(p.audience) + '">' +
+        '<span class="cf-box"><img src="' + esc(p.image) + '" alt="" width="562" height="832" draggable="false"' + (i < 3 ? "" : ' loading="lazy"') + '></span>' +
+        '<span class="cf-bw"><span class="cf-bt"><img src="' + esc(p.bottle) + '" alt="" width="420" height="600" draggable="false"></span>' +
+        '<span class="cf-mist" aria-hidden="true">' + mist + '</span></span></button>';
+    }).join("");
+    dotsEl.innerHTML = P.map(function (p, i) {
+      return '<button type="button" class="cf-dot" data-i="' + i + '" aria-label="Show ' + esc(p.name) + '"><span></span></button>';
+    }).join("");
+    layout(); panel(); theme(false);
+  }
+
+  function layout() {
+    $$(".cf-item", stageEl).forEach(function (el, i) {
+      var o = offset(i), a = Math.abs(o), on = o === 0;
+      el.style.setProperty("--o", o); el.style.setProperty("--ao", a);
+      el.classList.toggle("on", on); el.classList.toggle("far", a > 2);
+      el.tabIndex = on ? 0 : -1;
+      if (on) el.setAttribute("aria-current", "true"); else el.removeAttribute("aria-current");
+      el.setAttribute("aria-hidden", a > 2 ? "true" : "false");
+    });
+    $$(".cf-dot", dotsEl).forEach(function (d, i) { d.setAttribute("aria-current", String(i === cf.i)); });
+  }
+
+  function panel() {
+    var p = P[cf.i];
+    panelEl.innerHTML =
+      '<p class="cf-meta"><span>' + esc(p.audience) + '</span><span>' + esc(p.family) + '</span><span>' + esc(p.mood) + '</span></p>' +
+      '<h2 class="cf-name">' + esc(p.name) + '</h2>' +
+      '<p class="cf-tag">' + esc(p.tagline) + '</p>' +
+      sizeChips(p) +
+      '<div class="cf-buy">' + priceHTML(p) +
+        '<button class="btn btn-gold add" type="button" data-id="' + p.id + '">Add to cart</button>' +
+        '<button class="btn btn-ghost" type="button" data-open="' + p.id + '">View notes</button>' +
+        '<button class="btn btn-ghost spritz-btn" type="button" data-spritz>Spritz</button>' +
+      '</div>';
+    $$(".add", panelEl).forEach(syncAddBtn);
+    statusEl.textContent = p.name + ", " + p.audience + ". " + (cf.i + 1) + " of " + cf.n + ".";
+  }
+
+  function theme(animate) {
+    var p = P[cf.i], c = p.palette.colors;
+    heroEl.style.setProperty("--a1", c[0]); heroEl.style.setProperty("--a2", c[1]); heroEl.style.setProperty("--a3", c[2]);
+    // Rebuild the floating motif only when the theme actually changes.
+    var m = (p.theme && p.theme.motif) || "smoke";
+    if (motifEl.dataset.m === m && motifEl.childNodes.length) return;
+    motifEl.dataset.m = m;
+    var html = "";
+    for (var k = 0; k < MOTIF_COUNT; k++) {
+      // Deterministic spread (no Math.random) so the layout is stable between renders.
+      var x = (k * 37 + 11) % 100, s = 0.6 + ((k * 53) % 70) / 100, d = 9 + (k * 7) % 9, dl = -((k * 13) % 14);
+      html += '<i style="--x:' + x + '%;--s:' + s.toFixed(2) + ';--d:' + d + 's;--dl:' + dl + 's;--r:' + ((k * 47) % 360) + 'deg"></i>';
+    }
+    motifEl.innerHTML = html;
+  }
+
+  function spritz() {
+    var el = $(".cf-item.on", stageEl); if (!el || reduceMotion.matches) return;
+    el.classList.remove("spritz"); void el.offsetWidth; el.classList.add("spritz");
+    clearTimeout(spritz.t); spritz.t = setTimeout(function () { el.classList.remove("spritz"); }, 2200);
+  }
+
+  function go(i, spin) {
+    var next = ((i % cf.n) + cf.n) % cf.n;
+    if (next === cf.i) { if (spin) spritz(); return; }
+    cf.i = next; layout(); panel(); theme(true);
+    if (spin) spritz();
+  }
+
+  function initHero() {
+    if (!stageEl) return;
+    buildHero();
+    $("#cfPrev").addEventListener("click", function () { go(cf.i - 1, true); });
+    $("#cfNext").addEventListener("click", function () { go(cf.i + 1, true); });
+    dotsEl.addEventListener("click", function (e) { var d = e.target.closest(".cf-dot"); if (d) go(+d.dataset.i, true); });
+    panelEl.addEventListener("click", function (e) { if (e.target.closest("[data-spritz]")) spritz(); });
+
+    // Keyboard: arrows move the carousel; focus follows the centre item.
+    stageEl.addEventListener("keydown", function (e) {
+      var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (e.key === "Home") d = -cf.i; else if (e.key === "End") d = cf.n - 1 - cf.i;
+      if (!d) return;
+      e.preventDefault(); go(cf.i + d, true);
+      var on = $(".cf-item.on", stageEl); if (on) on.focus({ preventScroll: true });
+    });
+
+    // Pointer drag (mouse, touch, pen). Vertical page scroll stays native via touch-action: pan-y.
+    var x0 = 0, id = null;
+    stageEl.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      id = e.pointerId; x0 = e.clientX; cf.drag = true; cf.moved = false;
+    });
+    stageEl.addEventListener("pointermove", function (e) {
+      if (!cf.drag || e.pointerId !== id) return;
+      var dx = e.clientX - x0;
+      if (!cf.moved && Math.abs(dx) > 6) { cf.moved = true; stageEl.classList.add("dragging"); try { stageEl.setPointerCapture(id); } catch (_) {} }
+      if (cf.moved) stageEl.style.setProperty("--drag", Math.max(-120, Math.min(120, dx * 0.5)) + "px");
+    });
+    function endDrag(e) {
+      if (!cf.drag || e.pointerId !== id) return;
+      var dx = e.clientX - x0; cf.drag = false;
+      stageEl.classList.remove("dragging"); stageEl.style.setProperty("--drag", "0px");
+      if (cf.moved && Math.abs(dx) > 40) go(cf.i + (dx < 0 ? 1 : -1), true);
+      setTimeout(function () { cf.moved = false; }, 0);
+    }
+    stageEl.addEventListener("pointerup", endDrag);
+    stageEl.addEventListener("pointercancel", endDrag);
+
+    // Click: a side item comes to the centre; the centre item opens its details. Ignored after a drag.
+    stageEl.addEventListener("click", function (e) {
+      var it = e.target.closest(".cf-item"); if (!it || cf.moved) return;
+      var i = +it.dataset.i;
+      if (i === cf.i) openProduct(P[i].id); else go(i, true);
+    });
+
+    // Horizontal wheel / trackpad swipe (vertical wheel keeps scrolling the page).
+    var wheelLock = 0;
+    stageEl.addEventListener("wheel", function (e) {
+      if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 8) return;
+      e.preventDefault();
+      var now = Date.now(); if (now - wheelLock < 420) return;
+      wheelLock = now; go(cf.i + (e.deltaX > 0 ? 1 : -1), true);
+    }, { passive: false });
+  }
+
   /* ---------------- global events ---------------- */
   document.addEventListener("click", function (e) {
     var t;
+    if ((t = e.target.closest("[data-size]"))) { pickSize(t.dataset.size, parseInt(t.dataset.ml, 10)); return; }
     if ((t = e.target.closest(".add"))) {
-      var ok = add(t.dataset.id, 1);
+      var ap = byId[t.dataset.id], ok = add(lineKey(ap.id, curSize(ap).ml), 1);
       if (ok) {
         t.classList.add("done"); t.textContent = "Added ✓";
-        toast(byId[t.dataset.id].name + " added to your cart.");
+        toast(ap.name + " added to your cart.");
         setTimeout(function () { t.classList.remove("done"); syncAddBtn(t); }, 1500);
       }
       return;
@@ -304,9 +488,9 @@
     var num = String(B.whatsappNumber || "").replace(/\D/g, "");
     if (!num) { toast("WhatsApp ordering isn't set up yet. Add the number in js/data.js.", true); return; }
     var sub = 0, ph = false;
-    var lines = Object.keys(cart).filter(function (id) { return byId[id]; }).map(function (id) {
-      var p = byId[id], q = cart[id]; sub += p.price * q; if (p.priceIsPlaceholder) ph = true;
-      return "• " + p.name + " (" + p.size + ") × " + q + " — " + money(p.price * q);
+    var lines = Object.keys(cart).map(parseKey).filter(Boolean).map(function (it) {
+      var q = cart[it.key]; sub += it.s.price * q; if (it.s.priceIsPlaceholder) ph = true;
+      return "• " + it.p.name + " (" + it.s.label + ") × " + q + " — " + money(it.s.price * q);
     });
     var msg = "Hello " + B.name + ", I'd like to order:\n" + lines.join("\n") +
       "\n\nSubtotal: " + money(sub) + (ph ? " (prices to be confirmed)" : "") +
@@ -374,6 +558,6 @@
   if (waNum && waLink) { waLink.href = "https://wa.me/" + waNum; waLink.target = "_blank"; waLink.rel = "noopener"; }
   $("#footCaution p").textContent = B.caution.join(" ");
   loadCart();
-  renderGrid(); renderStory(); renderFamilies(); renderReviews(); initNewsletter();
+  renderGrid(); initHero(); renderStory(); renderFamilies(); renderReviews(); initNewsletter();
   renderCart(); updateCount(); observe();
 })();

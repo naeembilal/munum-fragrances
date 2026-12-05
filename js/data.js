@@ -3,7 +3,7 @@
 
    Sections
    1. BRAND      – name, strings, currency, cart limits
-   2. PRODUCTS   – the five Extrait de Parfum fragrances.  [SOURCE: PDF]
+   2. PRODUCTS   – the six Extrait de Parfum fragrances.   [SOURCE: PDF + box photos]
                    Fields marked "EDITORIAL" are derived by us, not in the PDF.
    3. FAMILIES   – scent-family discovery block.              [EDITORIAL]
    4. PLACEHOLDER_CONTENT – reviews, brand copy, prices.      [PLACEHOLDER]
@@ -36,17 +36,26 @@ window.BRAND = {
 };
 
 /* 2. PRODUCTS  [SOURCE: PDF "Munum Perfumes boxes.pdf"] ------------------- */
-/* Price: the PDF has none. `price` is a PLACEHOLDER (priceIsPlaceholder: true)
-   and the UI labels it as such. Replace and set priceIsPlaceholder:false.   */
+/* Sizes: each product lists its sizes. `price: null` or `available: false` shows
+   "Soon" and cannot be ordered. Prices are PLACEHOLDERS (priceIsPlaceholder: true)
+   and the UI labels them as such. Add a size (e.g. 30 ml) by adding a row; give a
+   product its own prices by replacing `sizes: SIZES()` with an explicit array.     */
+function SIZES() {
+  return [
+    { ml: 50,  label: "50 ML / 1.7 FL. OZ.",  price: 9500, priceIsPlaceholder: true, available: true },
+    { ml: 100, label: "100 ML / 3.4 FL. OZ.", price: null, priceIsPlaceholder: true, available: false }
+  ];
+}
+/* `theme.motif` picks the animated backdrop in the hero (blossom, fruit, citrus,
+   waves, smoke). `bottle` is the real bottle photo shown beside the box.      */
 window.PRODUCTS = [
   {
     id: "she-rules",
     name: "She Rules",
     audience: "For Women",
     type: "EXTRAIT DE PARFUM",
-    size: "50 ML / 1.7 FL. OZ.",
-    price: 9500, priceIsPlaceholder: true,
-    image: "assets/she-rules.jpg",
+    sizes: SIZES(),
+    image: "assets/she-rules.jpg", bottle: "assets/bottles/she-rules.jpg", theme: { motif: "blossom" },
     // Packaging palette -> card accent (bg = gradient behind the box, ink = text on it)
     palette: { label: "Vivid red, orange & purple", colors: ["#E4352B", "#F7931E", "#6A2C91"] },
     family: "Floral Oriental",                // EDITORIAL (derived from notes)
@@ -67,9 +76,8 @@ window.PRODUCTS = [
     name: "Attrax",
     audience: "For Men",
     type: "EXTRAIT DE PARFUM",
-    size: "50 ML / 1.7 FL. OZ.",
-    price: 9500, priceIsPlaceholder: true,
-    image: "assets/attrax.jpg",
+    sizes: SIZES(),
+    image: "assets/attrax.jpg", bottle: "assets/bottles/attrax.jpg", theme: { motif: "waves" },
     palette: { label: "Pale aqua", colors: ["#BFEAE4", "#7FD6D0", "#F6C58A"] },
     family: "Aquatic Spicy",
     families: ["aquatic", "woody", "citrus"],
@@ -89,9 +97,8 @@ window.PRODUCTS = [
     name: "Mavrix",
     audience: "For Men",
     type: "EXTRAIT DE PARFUM",
-    size: "50 ML / 1.7 FL. OZ.",
-    price: 9500, priceIsPlaceholder: true,
-    image: "assets/mavrix.jpg",
+    sizes: SIZES(),
+    image: "assets/mavrix.jpg", bottle: "assets/bottles/mavrix.jpg", theme: { motif: "citrus" },
     palette: { label: "Dark blue with gold trim", colors: ["#0F2152", "#1B3A86", "#E08A1E"] },
     family: "Citrus Woody",
     families: ["citrus", "woody"],
@@ -111,18 +118,18 @@ window.PRODUCTS = [
     name: "Axion",
     audience: "For Men",
     type: "EXTRAIT DE PARFUM",
-    size: "50 ML / 1.7 FL. OZ.",
-    price: 9500, priceIsPlaceholder: true,
-    image: "assets/axion.jpg",
-    palette: { label: "White with lime & blue", colors: ["#F4F6F8", "#B5D334", "#1E78C8"] },
+    sizes: SIZES(),
+    image: "assets/axion.jpg", bottle: "assets/bottles/axion.jpg", theme: { motif: "waves" },
+    palette: { label: "Black with neon yellow & blue", colors: ["#0B0B0F", "#C6E21B", "#1E78C8"] },
     family: "Aquatic Fresh",
     families: ["aquatic", "citrus", "woody"],
     mood: "Energised",
-    scentProfile: "Pure athletic charisma and oceanic velocity. Axion is engineered for the confident modern man who moves with effortless composure. Opening with a sharp, invigorating burst of ocean breeze, lemon zest, and wild fig leaf leaves, the fragrance leads with refreshing aquatic energy. At its core, clean lavender, water lily, and crisp aldehydes fuse seamlessly with black pepper and cedarwood, leading to a high-performance 30% Extrait base of salty vetiver, creamy tonka bean, and sensual white musk.",
+    // Text below is transcribed from the Axion box's back panel (photo from the client).
+    scentProfile: "An invigorating high-performance aquatic hybrid. Axion captures the fresh ocean breeze and crisp fig leaf of Infinite Aqua at 70%, seamlessly elevated by a 30% infusion of Bleu de Chanel's dark cedarwood, mint, and incense backbone. Formulated at a refined 25% Extrait de Parfum strength, it delivers a magnetic fresh executive sillage built for all-day wear.",
     notes: {
-      top:   ["Oceanic Breeze", "Lemon Zest", "Wild Fig Leaf", "Mandarin"],
-      heart: ["French Lavender", "Water Lily", "Aldehydes", "Black Pepper"],
-      base:  ["Cedarwood", "Salty Vetiver", "Creamy Tonka Bean", "White Musk"]
+      top:   ["Ocean Breeze", "Crisp Fig Leaf", "Grapefruit", "Zesty Lemon", "Mint"],
+      heart: ["Water Lily", "Lavender", "Nutmeg", "Pink Pepper", "Ginger"],
+      base:  ["Cedarwood", "Incense", "Labdanum", "Amberwood", "White Musks"]
     },
     occasions: ["Daily Signature Scent", "Gym & Athletic Performance"],
     tagline: "Versatile All-Season Fresh Wear",
@@ -133,9 +140,8 @@ window.PRODUCTS = [
     name: "Vexus",
     audience: "For Men",
     type: "EXTRAIT DE PARFUM",
-    size: "50 ML / 1.7 FL. OZ.",
-    price: 9500, priceIsPlaceholder: true,
-    image: "assets/vexus.jpg",
+    sizes: SIZES(),
+    image: "assets/vexus.jpg", bottle: "assets/bottles/vexus.jpg", theme: { motif: "smoke" },
     palette: { label: "Black with vivid blue & purple", colors: ["#0A0A12", "#2F4BFF", "#8B2FE0"] },
     family: "Smoky Oriental",
     families: ["oriental", "woody"],
@@ -149,13 +155,35 @@ window.PRODUCTS = [
     occasions: ["High-End Nightlife & VIP Events", "Signature Evening Wear"],
     tagline: "Fall & Winter Statement",
     ingredients: "Alcohol Denat. (70% Vol.), Parfum (Fragrance), Aqua (Water), Limonene, Linalool, Citral, Coumarin, Geraniol."
+  },
+  {
+    id: "so-what",
+    name: "So What",
+    audience: "For Women",
+    type: "EXTRAIT DE PARFUM",
+    sizes: SIZES(),
+    image: "assets/so-what.jpg", bottle: "assets/bottles/so-what.jpg", theme: { motif: "fruit" },
+    palette: { label: "Candy pink & magenta", colors: ["#F4C6DD", "#C2185B", "#E8A3C8"] },
+    family: "Fruity Floral",
+    families: ["floral", "oriental", "citrus"],
+    mood: "Playful",
+    // Text below is transcribed from the So What box's back panel (photo from the client).
+    scentProfile: "Unapologetically sweet, impossibly charming, and entirely unbothered. So What is engineered for the Gen Z trendsetter who lives life on her own terms. Opening with an addictive, effervescent burst of purple passionfruit, juicy citrus, and Shangri-La peony, the fragrance radiates instant youthful energy. As the vibe deepens, a luxurious heart of solar orange blossom and glowing amber resins, derived from elite celestial perfumery, melts into a high-performance 30% Extrait dry-down of creamy vanilla and clean white musk. A playful statement fragrance that leaves an unforgettable trail.",
+    notes: {
+      top:   ["Purple Passionfruit", "Shangri-La Peony", "Grapefruit", "Red Berries"],
+      heart: ["Solar Orange Blossom", "Vanilla Orchid", "Jasmine Petals"],
+      base:  ["Glowing Amber Resins", "Bourbon Vanilla", "Sunlit Woods", "White Musk"]
+    },
+    occasions: ["Social Hangouts & Content Days", "High-Energy Daytime Wear", "Casual Nights Out"],
+    tagline: "Playful Statement Fragrance",
+    ingredients: "Alcohol Denat. (70% Vol.), Parfum (Fragrance), Aqua (Water), Limonene, Linalool, Benzyl Salicylate, Citronellol, Geraniol, Alpha-Isomethyl Ionone."
   }
 ];
 
 /* 3. FAMILIES  [EDITORIAL — mapped from each product's notes] ------------- */
 window.FAMILIES = [
   { id: "citrus",   name: "Citrus",   mood: "Bright & Awake",
-    blurb: "Bergamot, yuzu, lemon and tangerine open four of the five fragrances with clean, sparkling energy. Choose citrus for mornings, meetings and a sharp first impression." },
+    blurb: "Bergamot, yuzu, lemon and tangerine open most of the collection with clean, sparkling energy. Choose citrus for mornings, meetings and a sharp first impression." },
   { id: "aquatic",  name: "Aquatic",  mood: "Cool & Effortless",
     blurb: "Ocean breeze, water lily and aquatic melon. Fresh, airy and easy to wear all season, from the gym to the weekend." },
   { id: "woody",    name: "Woody",    mood: "Grounded & Composed",
@@ -175,13 +203,13 @@ window.PLACEHOLDER_CONTENT = {
     title: "Engineered with intent. Crafted in Pakistan.",
     paragraphs: [
       "Every Mun'um fragrance begins with a person and an entrance: the executive, the host, the one who walks in and changes the room. We build each scent around that moment, then refine it until it holds.",
-      "Our Extrait de Parfum compositions are built on a rich 30% Extrait base and presented in a 50 ml flacon, composed to last from the first spray to the last handshake.",
+      "Our Extrait de Parfum compositions are built on a rich 30% Extrait base and presented in a flacon of your choice of size, composed to last from the first spray to the last handshake.",
       "Crafted by Mun'um Fragrances, Made in Pakistan."
     ],
     pillars: [
-      { k: "30%", v: "Extrait base", note: "Cited for She Rules, Mavrix & Axion" },
-      { k: "50 ml", v: "Extrait de Parfum", note: "1.7 fl. oz. across the collection" },
-      { k: "5", v: "Signature scents", note: "One for her, four for him" }
+      { k: "25-30%", v: "Extrait strength", note: "As stated on each box" },
+      { k: "50 ml", v: "Extrait de Parfum", note: "100 ml arriving soon" },
+      { k: "6", v: "Signature scents", note: "Two for her, four for him" }
     ]
   },
   // Clearly fictional sample reviews.

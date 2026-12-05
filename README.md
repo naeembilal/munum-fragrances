@@ -4,8 +4,7 @@ Static, dependency-free single-page site (HTML + CSS + vanilla JS). No build ste
 
 ## Design direction
 Editorial luxury: near-black "ink" and warm ivory, with one signature accent, antique gold.
-Cormorant Garamond (display serif) paired with Inter (sans). Asymmetric hero with a floating
-fan of the five boxes, glass-like cards on the dark sections, soft shadows, scroll-reveal and
+Cormorant Garamond (display serif) paired with Inter (sans). Hero is a 3D coverflow carousel of the six boxes (drag, arrows, keys, horizontal wheel), each with its real bottle, a themed animated backdrop and a spin-and-mist "Spritz" effect; glass-like cards on the dark sections, soft shadows, scroll-reveal and
 hover micro-interactions (all disabled under `prefers-reduced-motion`). Each product card takes
 its colour from its packaging: She Rules (red/orange/purple), Attrax (pale aqua), Mavrix (navy/gold),
 Axion (white/lime/blue), Vexus (black/blue/purple).
@@ -29,8 +28,8 @@ Opening `index.html` directly also works. Fonts are self-hosted in `assets/fonts
 ## Customise
 - **Brand name / strings / currency / cart limit:** `BRAND` in `js/data.js`. Header and footer wordmark text is in `index.html` (`MUNUM` / `FRAGRANCES`).
 - **Colours:** `--ink`, `--ivory`, `--gold` (on dark), `--gold-deep` (on light) in `:root` of `styles.css`. Keep gold-on-light text at 4.5:1 or better.
-- **Products:** `PRODUCTS` in `data.js`. Each entry: `id`, `name`, `audience`, `type`, `size`, `price`, `priceIsPlaceholder`, `image`, `palette.colors` (three-stop card gradient), `family`, `families` (keys from `FAMILIES`), `mood`, `scentProfile`, `notes.{top,heart,base}`, `occasions`, `tagline`, `ingredients`. Add a product by adding an object; the grid, dialog, discovery block and cart pick it up. (Grid layout is tuned for five cards: two wide, three standard.)
-- **Real prices:** set `price` and `priceIsPlaceholder: false`. The "Placeholder price" labels and footnotes disappear automatically.
+- **Products:** `PRODUCTS` in `data.js`. Each entry: `id`, `name`, `audience`, `type`, `sizes` (a list: `ml`, `label`, `price`, `priceIsPlaceholder`, `available`; `sizes: SIZES()` gives every product 50 ml and a 100 ml "Soon" slot), `image` (box), `bottle` (bottle photo), `theme.motif` (`blossom`, `fruit`, `citrus`, `waves` or `smoke`), `palette.colors` (three-stop card gradient), `family`, `families` (keys from `FAMILIES`), `mood`, `scentProfile`, `notes.{top,heart,base}`, `occasions`, `tagline`, `ingredients`. Add a product by adding an object; the grid, dialog, discovery block and cart pick it up.
+- **Real prices:** set each size's `price` and `priceIsPlaceholder: false` (edit `SIZES()` for all products, or give a product its own `sizes` array). A size with `price: null` or `available: false` shows "Soon" and cannot be ordered. Add a size (30 ml, 100 ml...) by adding a row. Cart lines are keyed `id@ml`. The "Placeholder price" labels and footnotes disappear automatically.
 - **Images:** replace `assets/<id>.jpg` (562x832 portrait works best).
 
 ## Source vs placeholder content
@@ -40,7 +39,9 @@ Opening `index.html` directly also works. Fonts are self-hosted in `assets/fonts
 
 ### PDF corrections made
 - The PDF's text layer has clipped first letters: "EART NOTES" is shown as **Heart**, "lcohol Denat." as **Alcohol Denat.**
-- Size is shown as `50 ML / 1.7 FL. OZ.` (the PDF renders the separator as a glyph that extracts as "E", probably the estimated-quantity sign ℮). Change `size` in `data.js` if you want that symbol.
+- Size labels read `50 ML / 1.7 FL. OZ.` (the PDF renders the separator as a glyph that extracts as "E", probably the estimated-quantity sign ℮). Change `label` in `SIZES()` if you want that symbol.
+- Axion and So What copy is transcribed from photos of the real box back panels. Axion's box says 25% Extrait while other copy says 30%; confirm with the client. The So What and Axion box images are crops from sofa photos; swap in flat artwork when available.
+- The "bottle" images are photos on a sofa shown in an arch frame. A true cut-out or multi-angle bottle (for a real 360° spin) needs new photos.
 
 ## Cart behaviour and error handling
 - State in `localStorage` (`BRAND.storageKey`); corrupt or foreign data is discarded, unknown product ids are dropped, quantities clamped.
