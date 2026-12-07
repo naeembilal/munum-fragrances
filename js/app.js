@@ -174,7 +174,7 @@
   }
 
   /* ---------------- product dialog ---------------- */
-  var pDlg = $("#productDialog"), lastFocus;
+  var pDlg = $("#productDialog"), lastFocus, pdCur = null;
   function openProduct(id) {
     var p = byId[id]; if (!p) return;
     lastFocus = document.activeElement;
@@ -196,11 +196,13 @@
           '<h4>Ingredients</h4><p class="ingr">' + esc(p.ingredients) + '</p>' +
           '<div class="caution"><b>Caution</b><p>' + B.caution.map(esc).join(" ") + '</p></div>' +
           '<h4>Size</h4>' + sizeChips(p) +
-          '<div class="pd-buy">' + priceHTML(p) + '<button class="btn btn-ink add" type="button" data-id="' + p.id + '">Add to cart</button></div>' +
+          '<div class="pd-buy">' + priceHTML(p) + '<button class="btn btn-line" type="button" data-fx-replay>Spritz</button>' +
+            '<button class="btn btn-ink add" type="button" data-id="' + p.id + '">Add to cart</button></div>' +
         '</div></div>';
     $$(".add", pDlg).forEach(syncAddBtn);
     if (!pDlg.open) pDlg.showModal();
     $("#productBody").scrollTop = 0;
+    pdCur = p; revealDialog(p, 450);
   }
 
   /* ---------------- cart drawer ---------------- */
@@ -321,7 +323,7 @@
   var cf = { i: 0, n: P.length, drag: false, moved: false };
   var heroEl = $(".hero"), stageEl = $("#cfStage"), panelEl = $("#cfPanel"), dotsEl = $("#cfDots"), motifEl = $("#motif"), statusEl = $("#cfStatus");
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var MOTIF_COUNT = 14, revealEl = null;
+  var MOTIF_COUNT = 14;
 
   function offset(i) {   // shortest signed distance on the loop, in [-n/2, n/2)
     var h = cf.n / 2;
@@ -342,9 +344,6 @@
     dotsEl.innerHTML = P.map(function (p, i) {
       return '<button type="button" class="cf-dot" data-i="' + i + '" aria-label="Show ' + esc(p.name) + '"><span></span></button>';
     }).join("");
-    revealEl = document.createElement("div");
-    revealEl.className = "cf-reveal"; revealEl.setAttribute("aria-hidden", "true");
-    stageEl.parentNode.appendChild(revealEl);
     layout(); panel(); theme(false);
   }
 
@@ -392,48 +391,97 @@
     motifEl.innerHTML = html;
   }
 
-  /* Select sequence: the bottle slides out of the box, turns and sprays; the mist lands as three stains
-     (top / heart / base notes). `wait` = ms for the carousel to finish moving before the bottle comes out. */
-  var rv = { t: [] };
-  function clearReveal() {
-    rv.t.forEach(clearTimeout); rv.t = [];
-    revealEl.classList.remove("show", "still");
-    $$(".cf-item.emerge", stageEl).forEach(function (el) { el.classList.remove("emerge"); });
+  /* ---------------- full-screen spray ----------------
+     The bottle slides out of its box, turns and sprays. Droplets fly across the whole screen and land as
+     stains that spell out the fragrance's details. Shared by the hero carousel and the product dialog.
+     `wait` = ms to let the carousel / dialog settle before the bottle comes out. */
+  var fx = null, fxT = [], fxSrc = null, fxY = 0;
+  // Stain centres as % of the viewport: kept to the margins and corners on wide screens.
+  var FX_POS = {
+    wide:  [[9, 22], [91, 17], [8, 66], [92, 60], [13, 90], [88, 88]],
+    mid:   [[20, 13], [80, 25], [22, 52], [78, 66], [24, 88], [76, 90]],
+    small: [[22, 14], [78, 30], [24, 55], [76, 76]]
+  };
+
+  function fxEl() {
+    if (fx) return fx;
+    fx = document.createElement("div");
+    fx.className = "fx"; fx.setAttribute("aria-hidden", "true");
+    if (hasPopover) fx.setAttribute("popover", "manual");   // top layer: sits above the open <dialog>
+    document.body.appendChild(fx);
+    return fx;
   }
-  function buildReveal(p) {
-    var n = p.notes || {};
-    revealEl.setAttribute("style", pal(p));
-    revealEl.innerHTML = [["top", "Top"], ["heart", "Heart"], ["base", "Base"]].map(function (g, k) {
-      var list = (n[g[0]] || []).slice(0, window.innerWidth <= 600 ? 2 : 3).map(esc).join(" · ");
-      return '<div class="stain s' + (k + 1) + '" style="--n:' + k + '"><b>' + g[1] + '</b><span>' + list + '</span></div>';
-    }).join("");
+  function clearFx() {
+    fxT.forEach(clearTimeout); fxT = [];
+    if (fxSrc) { fxSrc.classList.remove("emerge"); fxSrc = null; }
+    if (!fx) return;
+    fx.classList.remove("show", "still"); fx.innerHTML = "";
+    if (hasPopover) { try { if (fx.matches(":popover-open")) fx.hidePopover(); } catch (e) {} }
   }
-  function aim(el) {   // point every stain's start at the bottle nozzle so it looks sprayed from it
-    var nz = $(".cf-mist", el).getBoundingClientRect();
-    $$(".stain", revealEl).forEach(function (s) {
+  function buildFx(p) {
+    var w = window.innerWidth, pos = w <= 600 ? FX_POS.small : w <= 900 ? FX_POS.mid : FX_POS.wide, n = p.notes || {};
+    var items = [["Top", n.top], ["Heart", n.heart], ["Base", n.base], ["Family", [p.family]], ["Occasions", p.occasions], ["Mood", [p.audience + " · " + p.mood]]];
+    var html = "", k, d;
+    for (k = 0; k < pos.length; k++) {
+      var list = (items[k][1] || []).slice(0, k < 3 && w > 600 ? 3 : 2).map(esc).join(" · ");
+      html += '<div class="stain" style="--x:' + pos[k][0] + '%;--y:' + pos[k][1] + '%;--n:' + k + '"><b>' + items[k][0] + '</b><span>' + list + '</span></div>';
+    }
+    for (d = 0; d < 36; d++) html += '<i class="dr" style="--k:' + d + '"></i>';
+    fx.setAttribute("style", pal(p));
+    fx.innerHTML = html;
+  }
+  function aimFx(nz) {   // start every stain and droplet at the bottle nozzle so it all looks sprayed from it
+    var W = window.innerWidth, H = window.innerHeight;
+    $$(".stain", fx).forEach(function (s) {
       var r = s.getBoundingClientRect();
-      s.style.setProperty("--sx", Math.round(nz.left - (r.left + r.width / 2)) + "px");
-      s.style.setProperty("--sy", Math.round(nz.top - (r.top + r.height / 2)) + "px");
+      s.style.setProperty("--sx", Math.round(nz.x - (r.left + r.width / 2)) + "px");
+      s.style.setProperty("--sy", Math.round(nz.y - (r.top + r.height / 2)) + "px");
+    });
+    $$(".dr", fx).forEach(function (d, k) {
+      var ax = (k * 0.618034) % 1, ay = (k * 0.381966 + 0.17) % 1;   // golden-ratio scatter: even coverage of the screen
+      d.style.left = Math.round(nz.x) + "px"; d.style.top = Math.round(nz.y) + "px";
+      d.style.setProperty("--tx", Math.round(ax * W - nz.x) + "px");
+      d.style.setProperty("--ty", Math.round(ay * H - nz.y) + "px");
+      d.style.setProperty("--z", (0.6 + ((k * 7) % 10) / 10).toFixed(2));
     });
   }
-  function reveal(wait) {
-    var el = $(".cf-item.on", stageEl); if (!el || !revealEl) return;
-    clearReveal(); buildReveal(P[cf.i]);
-    if (reduceMotion.matches) {   // no motion: just show the notes for a few seconds
-      revealEl.classList.add("show", "still");
-      rv.t.push(setTimeout(function () { revealEl.classList.remove("show", "still"); }, 6000));
+  function playFx(src, nozzle, p, wait) {
+    if (!src) return;
+    clearFx(); fxEl();
+    if (!hasPopover) (pDlg.open ? pDlg : document.body).appendChild(fx);
+    buildFx(p); fxY = window.scrollY;
+    if (hasPopover) { try { fx.showPopover(); } catch (e) {} }
+    if (reduceMotion.matches) {   // no motion: just show the details for a few seconds
+      fx.classList.add("show", "still");
+      fxT.push(setTimeout(clearFx, 6000));
       return;
     }
-    el.style.setProperty("--d", wait + "ms"); void el.offsetWidth; el.classList.add("emerge");
-    rv.t.push(setTimeout(function () { aim(el); revealEl.classList.add("show"); }, wait + 800));
-    rv.t.push(setTimeout(function () { el.classList.remove("emerge"); }, wait + 2600));
+    fxSrc = src; src.style.setProperty("--d", wait + "ms"); void src.offsetWidth; src.classList.add("emerge");
+    fxT.push(setTimeout(function () { aimFx(nozzle()); fx.classList.add("show"); }, wait + 800));
+    fxT.push(setTimeout(function () { src.classList.remove("emerge"); }, wait + 2600));
+    fxT.push(setTimeout(clearFx, wait + 9000));
   }
+
+  function reveal(wait) {   // hero carousel
+    var el = $(".cf-item.on", stageEl); if (!el) return;
+    playFx(el, function () { var r = $(".cf-mist", el).getBoundingClientRect(); return { x: r.left, y: r.top }; }, P[cf.i], wait);
+  }
+  function revealDialog(p, wait) {   // product dialog
+    var el = $(".pd", pDlg); if (!el) return;
+    playFx(el, function () {
+      var r = $(".bt", el).getBoundingClientRect();
+      return { x: r.left + r.width / 2, y: Math.max(0, r.top + r.height * 0.05) };
+    }, p, wait);
+  }
+  window.addEventListener("scroll", function () {   // hero spray: drop it once the hero has scrolled away
+    if (fx && fxSrc && !pDlg.open && Math.abs(window.scrollY - fxY) > 80) clearFx();
+  }, { passive: true });
 
   function go(i, play) {
     var next = ((i % cf.n) + cf.n) % cf.n;
     if (next === cf.i) { if (play) reveal(0); return; }
     cf.i = next; layout(); panel(); theme(true);
-    if (play) reveal(450); else clearReveal();
+    if (play) reveal(450); else clearFx();
   }
 
   function initHero() {
@@ -506,6 +554,7 @@
       }
       return;
     }
+    if (e.target.closest("[data-fx-replay]")) { if (pdCur) revealDialog(pdCur, 0); return; }
     if ((t = e.target.closest("[data-open]"))) { openProduct(t.dataset.open); return; }
     if ((t = e.target.closest("[data-inc]"))) { add(t.dataset.inc, 1); return; }
     if ((t = e.target.closest("[data-dec]"))) {
@@ -534,7 +583,7 @@
     var w = window.open(url, "_blank", "noopener");
     if (!w) location.href = url;   // popup blocked: navigate instead
   });
-  pDlg.addEventListener("close", function () { if (lastFocus && lastFocus.focus) lastFocus.focus(); });
+  pDlg.addEventListener("close", function () { clearFx(); if (lastFocus && lastFocus.focus) lastFocus.focus(); });
 
   // Nav: mobile menu, header solid on scroll, active link
   var menuBtn = $("#menuBtn"), nav = $("#nav");
