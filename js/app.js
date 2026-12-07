@@ -398,7 +398,7 @@
   var fx = null, fxT = [], fxSrc = null, fxY = 0;
   // Stain centres as % of the viewport: kept to the margins and corners on wide screens.
   var FX_POS = {
-    wide:  [[9, 22], [91, 17], [8, 66], [92, 60], [13, 90], [88, 88]],
+    wide:  [[10, 22], [90, 17], [10, 66], [90, 60], [13, 90], [88, 88]],
     mid:   [[20, 13], [80, 25], [22, 52], [78, 66], [24, 88], [76, 90]],
     small: [[22, 14], [78, 30], [24, 55], [76, 76]]
   };
@@ -561,8 +561,8 @@
       var id = t.dataset.dec; if ((cart[id] || 0) <= 1) remove(id); else add(id, -1); return;
     }
     if ((t = e.target.closest("[data-rm]"))) { remove(t.dataset.rm); return; }
-    if (e.target.closest("[data-close]")) { e.target.closest("dialog").close(); return; }
-    if (e.target.tagName === "DIALOG") { e.target.close(); return; }   // backdrop click
+    if (e.target.closest("[data-close]")) { clearFx(); e.target.closest("dialog").close(); return; }
+    if (e.target.tagName === "DIALOG") { clearFx(); e.target.close(); return; }   // backdrop click
     if (e.target.closest("[data-soon]")) { e.preventDefault(); toast("This page is coming soon."); }
   });
   cartBtn.addEventListener("click", openCart);
@@ -583,6 +583,7 @@
     var w = window.open(url, "_blank", "noopener");
     if (!w) location.href = url;   // popup blocked: navigate instead
   });
+  pDlg.addEventListener("cancel", clearFx);   // Esc
   pDlg.addEventListener("close", function () { clearFx(); if (lastFocus && lastFocus.focus) lastFocus.focus(); });
 
   // Nav: mobile menu, header solid on scroll, active link
