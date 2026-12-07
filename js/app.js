@@ -334,12 +334,9 @@
   function buildHero() {
     if (!stageEl) return;
     stageEl.innerHTML = P.map(function (p, i) {
-      var mist = "";
-      for (var k = 0; k < 10; k++) mist += '<i style="--k:' + k + '"></i>';
       return '<button class="cf-item" type="button" data-i="' + i + '" style="' + pal(p) + '" aria-label="' + esc(p.name) + ", " + esc(p.audience) + '">' +
         '<span class="cf-box"><img src="' + esc(p.image) + '" alt="" width="562" height="832" draggable="false"' + (i < 3 ? "" : ' loading="lazy"') + '></span>' +
-        '<span class="cf-bw"><span class="cf-bt"><img src="' + esc(p.bottle) + '" alt="" width="420" height="600" draggable="false"></span>' +
-        '<span class="cf-mist" aria-hidden="true">' + mist + '</span></span></button>';
+        '<span class="cf-bw"><span class="cf-bt"><img src="' + esc(p.bottle) + '" alt="" width="420" height="600" draggable="false"></span>' + '</span></button>';
     }).join("");
     dotsEl.innerHTML = P.map(function (p, i) {
       return '<button type="button" class="cf-dot" data-i="' + i + '" aria-label="Show ' + esc(p.name) + '"><span></span></button>';
@@ -392,10 +389,10 @@
   }
 
   /* ---------------- full-screen spray ----------------
-     The bottle slides out of its box, turns and sprays. Droplets fly across the whole screen and land as
-     stains that spell out the fragrance's details. Shared by the hero carousel and the product dialog.
-     `wait` = ms to let the carousel / dialog settle before the bottle comes out. */
-  var fx = null, fxT = [], fxSrc = null, fxY = 0;
+     A glass bottle rises out of its box to the middle of the screen, the gold cap lifts away, the atomiser is pressed
+     and a fine mist fills the whole screen. The mist settles as stains that spell out the fragrance's details.
+     Shared by the hero carousel and the product dialog. `wait` = ms to let the carousel / dialog settle first. */
+  var fx = null, fxT = [], fxSrc = null, fxY = 0, fxRaf = 0;
   // Stain centres as % of the viewport: kept to the margins and corners on wide screens.
   var FX_POS = {
     wide:  [[10, 22], [90, 17], [10, 66], [90, 60], [13, 90], [88, 88]],
@@ -404,6 +401,36 @@
     small: [[22, 14], [78, 30], [24, 55], [76, 76]],
     heroSmall: [[19, 0.33], [81, 0.33], [19, 0.78], [81, 0.78]]   // phone hero: x in %, y as a fraction of the carousel's height, so it clears the headline on any screen height
   };
+  // Vector bottle: tinted glass and liquid (the fragrance's palette), gold collar and atomiser, gold-banded cap.
+  var BOTTLE_SVG =
+    '<svg viewBox="0 0 200 380" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+    '<defs>' +
+    '<linearGradient id="fxG" x1="0" x2="1"><stop offset="0" stop-color="#6b4c1b"/><stop offset=".22" stop-color="#e8cd8a"/><stop offset=".42" stop-color="#fff2cc"/><stop offset=".64" stop-color="#b98a3c"/><stop offset="1" stop-color="#5e4216"/></linearGradient>' +
+    '<linearGradient id="fxL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--p2)"/><stop offset="1" style="stop-color:var(--p1)"/></linearGradient>' +
+    '<linearGradient id="fxC" x1="0" x2="1"><stop offset="0" stop-color="#0b0907"/><stop offset=".3" stop-color="#3b2f1c"/><stop offset=".5" stop-color="#1a1510"/><stop offset="1" stop-color="#070605"/></linearGradient>' +
+    '<linearGradient id="fxH" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
+    '</defs>' +
+    '<ellipse cx="100" cy="368" rx="78" ry="8" fill="#000" opacity=".45"/>' +
+    '<rect x="34" y="168" width="132" height="196" rx="15" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/>' +
+    '<rect x="41" y="190" width="118" height="167" rx="10" fill="url(#fxL)" opacity=".94"/>' +
+    '<ellipse cx="100" cy="190" rx="59" ry="5" fill="#fff" opacity=".28"/>' +
+    '<rect x="34" y="338" width="132" height="26" rx="12" fill="#fff" fill-opacity=".13"/>' +
+    '<rect x="48" y="178" width="9" height="176" rx="4.5" fill="url(#fxH)" opacity=".7"/>' +
+    '<rect x="141" y="184" width="4" height="150" rx="2" fill="url(#fxH)" opacity=".4"/>' +
+    '<rect x="60" y="238" width="80" height="74" rx="3" fill="#0d0b09" fill-opacity=".62" stroke="#d4af6a" stroke-width="1.2"/>' +
+    '<rect x="65" y="243" width="70" height="64" rx="2" fill="none" stroke="#d4af6a" stroke-opacity=".5" stroke-width=".6"/>' +
+    '<text x="100" y="272" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="13" letter-spacing="3" fill="#e8cd8a">MUNUM</text>' +
+    '<line x1="78" y1="281" x2="122" y2="281" stroke="#d4af6a" stroke-width=".7"/>' +
+    '<text x="100" y="293" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="5.5" letter-spacing="2.2" fill="#e8cd8a" opacity=".85">EXTRAIT DE PARFUM</text>' +
+    '<rect x="78" y="146" width="44" height="26" rx="4" fill="url(#fxG)"/>' +
+    '<rect x="72" y="138" width="56" height="12" rx="3" fill="url(#fxG)"/>' +
+    '<rect x="92" y="118" width="16" height="22" fill="#8f6c2b"/>' +
+    '<g class="nzl"><rect x="87" y="104" width="26" height="17" rx="4" fill="url(#fxG)"/><rect x="97" y="97" width="6" height="8" rx="2" fill="#c9a24c"/><circle cx="100" cy="97" r="2.2" fill="#2a1f0c"/></g>' +
+    '<g class="cap"><rect x="68" y="10" width="64" height="132" rx="9" fill="url(#fxC)"/>' +
+    '<rect x="66" y="10" width="68" height="9" rx="4" fill="url(#fxG)"/><rect x="66" y="128" width="68" height="14" rx="4" fill="url(#fxG)"/>' +
+    '<rect x="75" y="26" width="6" height="98" rx="3" fill="#fff" opacity=".2"/><rect x="118" y="26" width="3" height="98" rx="1.5" fill="#fff" opacity=".08"/>' +
+    '<rect x="66" y="74" width="68" height="3" fill="url(#fxG)" opacity=".8"/></g>' +
+    '</svg>';
 
   function fxEl() {
     if (fx) return fx;
@@ -415,8 +442,10 @@
   }
   function clearFx() {
     fxT.forEach(clearTimeout); fxT = [];
+    if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = 0; }
     if (fxSrc) { fxSrc.classList.remove("emerge"); fxSrc = null; }
     if (!fx) return;
+    if (fx.getAnimations) { try { fx.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); }); } catch (e) {} }
     fx.classList.remove("show", "still"); fx.innerHTML = "";
     if (hasPopover) { try { if (fx.matches(":popover-open")) fx.hidePopover(); } catch (e) {} }
   }
@@ -427,57 +456,105 @@
       pos = FX_POS.heroSmall.map(function (a) { return [a[0], (sr.top + sr.height * a[1]) / window.innerHeight * 100]; });
     }
     var items = [["Top", n.top], ["Heart", n.heart], ["Base", n.base], ["Family", [p.family]], ["Occasions", p.occasions], ["Mood", [p.audience + " · " + p.mood]]];
-    var html = "", k, d;
+    var html = "", k;
     for (k = 0; k < pos.length; k++) {
       var list = (items[k][1] || []).slice(0, k < 3 && w > 600 ? 3 : 2).map(esc).join(" · ");
       html += '<div class="stain" style="--x:' + pos[k][0] + '%;--y:' + pos[k][1] + '%;--n:' + k + '"><b>' + items[k][0] + '</b><span>' + list + '</span></div>';
     }
-    for (d = 0; d < 36; d++) html += '<i class="dr" style="--k:' + d + '"></i>';
     fx.setAttribute("style", pal(p));
     fx.innerHTML = html;
   }
-  function aimFx(nz) {   // start every stain and droplet at the bottle nozzle so it all looks sprayed from it
-    var W = window.innerWidth, H = window.innerHeight;
-    $$(".stain", fx).forEach(function (s) {
-      var r = s.getBoundingClientRect();
-      s.style.setProperty("--sx", Math.round(nz.x - (r.left + r.width / 2)) + "px");
-      s.style.setProperty("--sy", Math.round(nz.y - (r.top + r.height / 2)) + "px");
-    });
-    $$(".dr", fx).forEach(function (d, k) {
-      var ax = (k * 0.618034) % 1, ay = (k * 0.381966 + 0.17) % 1;   // golden-ratio scatter: even coverage of the screen
-      d.style.left = Math.round(nz.x) + "px"; d.style.top = Math.round(nz.y) + "px";
-      d.style.setProperty("--tx", Math.round(ax * W - nz.x) + "px");
-      d.style.setProperty("--ty", Math.round(ay * H - nz.y) + "px");
-      d.style.setProperty("--z", (0.6 + ((k * 7) % 10) / 10).toFixed(2));
-    });
+  function hexRgb(h) {
+    h = String(h).replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&");
+    var v = parseInt(h, 16); return [v >> 16 & 255, v >> 8 & 255, v & 255];
   }
-  function playFx(src, nozzle, p, wait) {
+  // Fine mist: soft additive puffs that expand and thin out, plus a few bright droplets that arc and fall.
+  function mistRun(cv, nx, ny, rgb, dur) {
+    var W = window.innerWidth, H = window.innerHeight, phone = W <= 600, dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2);
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    var ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
+    var spr = document.createElement("canvas"); spr.width = spr.height = 64;
+    var sc = spr.getContext("2d"), c = rgb.join(","), g = sc.createRadialGradient(32, 32, 0, 32, 32, 32);
+    g.addColorStop(0, "rgba(" + c + ",1)"); g.addColorStop(.35, "rgba(" + c + ",.45)"); g.addColorStop(1, "rgba(" + c + ",0)");
+    sc.fillStyle = g; sc.fillRect(0, 0, 64, 64);
+    var ps = [], t0 = performance.now(), last = t0, S = Math.max(W, H), cap = phone ? 420 : 900, per = phone ? 12 : 22;
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    function emit() {
+      var wide = Math.random() < .2, a = -Math.PI / 2 + (Math.random() + Math.random() + Math.random() - 1.5) * (wide ? 1.9 : 1.05), mist = Math.random() < .88;
+      var sp = mist ? rnd(.35, 1.35) * S : rnd(.6, 1.5) * S;
+      ps.push({ x: nx + rnd(-3, 3), y: ny, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, m: mist, s: mist ? rnd(14, 38) : rnd(1.5, 3.4), life: mist ? rnd(1.8, 3.4) : rnd(.7, 1.5), age: 0, a: mist ? rnd(.2, .45) : rnd(.7, 1) });
+    }
+    function frame(now) {
+      var dt = Math.min(.05, (now - last) / 1000), el = now - t0, i, p, k, u, f, s;
+      last = now;
+      if (el < dur) for (i = 0; i < per && ps.length < cap; i++) emit();
+      ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter";
+      for (i = ps.length - 1; i >= 0; i--) {
+        p = ps[i]; p.age += dt;
+        if (p.age >= p.life) { ps.splice(i, 1); continue; }
+        k = Math.exp(-(p.m ? 2.6 : 1.4) * dt);
+        p.vx *= k; p.vy = p.vy * k + (p.m ? -14 : 260) * dt;   // mist drifts up a touch, droplets fall
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        u = p.age / p.life; f = Math.min(1, p.age / .12) * Math.pow(1 - u, 1.4);
+        ctx.globalAlpha = p.a * f;
+        if (p.m) { s = p.s * (1 + u * 2.6); ctx.drawImage(spr, p.x - s, p.y - s, s * 2, s * 2); }
+        else { ctx.fillStyle = "rgb(255,244,214)"; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill(); }
+      }
+      if (el < dur || ps.length) fxRaf = requestAnimationFrame(frame); else { fxRaf = 0; ctx.clearRect(0, 0, W, H); }
+    }
+    fxRaf = requestAnimationFrame(frame);
+  }
+  function playFx(src, origin, p, wait) {
     if (!src) return;
     clearFx(); fxEl();
     if (!hasPopover) (pDlg.open ? pDlg : document.body).appendChild(fx);
     buildFx(p); fxY = window.scrollY;
     if (hasPopover) { try { fx.showPopover(); } catch (e) {} }
-    if (reduceMotion.matches) {   // no motion: just show the details for a few seconds
+    if (reduceMotion.matches || !fx.animate) {   // no motion: just show the details for a few seconds
       fx.classList.add("show", "still");
       fxT.push(setTimeout(clearFx, 6000));
       return;
     }
-    fxSrc = src; src.style.setProperty("--d", wait + "ms"); void src.offsetWidth; src.classList.add("emerge");
-    fxT.push(setTimeout(function () { aimFx(nozzle()); fx.classList.add("show"); }, wait + 800));
-    fxT.push(setTimeout(function () { src.classList.remove("emerge"); }, wait + 2600));
-    fxT.push(setTimeout(clearFx, wait + 9000));
+    var W = window.innerWidth, H = window.innerHeight, phone = W <= 600;
+    var hb = phone ? H * .3 : Math.min(H * .46, 460), wb = hb * 200 / 380, cx = W / 2, cy = phone ? H * .74 : H * .57;
+    var o = origin(), s0 = Math.min(.5, o.h / hb), dx = o.x - cx, dy = o.y - cy;
+    var veil = document.createElement("div"), cv = document.createElement("canvas"), b = document.createElement("div");
+    veil.className = "fx-veil"; cv.className = "fx-mist"; b.className = "fxb";
+    b.style.cssText = "width:" + wb + "px;height:" + hb + "px;left:" + (cx - wb / 2) + "px;top:" + (cy - hb / 2) + "px";
+    b.innerHTML = BOTTLE_SVG;
+    fx.insertBefore(cv, fx.firstChild); fx.insertBefore(veil, fx.firstChild); fx.appendChild(b);
+    var cap = $(".cap", b), nzl = $(".nzl", b), rgb = hexRgb(p.palette.colors[1]).map(function (v) { return Math.round(v + (255 - v) * .5); });
+    var E = "cubic-bezier(.22,.8,.2,1)";
+    veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, delay: wait, easing: "ease-out", fill: "both" });
+    veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1300, delay: wait + 8200, easing: "ease-in", fill: "forwards" });
+    b.animate([   // rises out of the box, grows to centre stage and settles
+      { opacity: 0, transform: "translate(" + dx + "px," + dy + "px) scale(" + s0 + ") rotate(16deg)" },
+      { opacity: 1, offset: .22 },
+      { opacity: 1, transform: "translate(0,-3%) scale(1.05) rotate(-3deg)", offset: .78 },
+      { opacity: 1, transform: "none" }], { duration: 1600, delay: wait, easing: E, fill: "both" });
+    b.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translate(" + dx + "px," + dy + "px) scale(" + s0 + ") rotate(10deg)" }],
+      { duration: 1100, delay: wait + 7600, easing: "cubic-bezier(.5,0,.8,.3)", fill: "forwards" });
+    cap.style.transformBox = "fill-box"; cap.style.transformOrigin = "50% 100%";
+    cap.animate([   // the cap lifts, tips away and fades
+      { transform: "none", opacity: 1 },
+      { transform: "translateY(-34%) rotate(-3deg)", opacity: 1, offset: .38 },
+      { transform: "translate(70%,-140%) rotate(30deg)", opacity: 0 }], { duration: 1400, delay: wait + 1800, easing: "cubic-bezier(.3,.1,.25,1)", fill: "both" });
+    nzl.animate([{ transform: "none" }, { transform: "translateY(6px)" }, { transform: "none" }], { duration: 280, delay: wait + 3100, easing: "ease-in-out" });
+    fxT.push(setTimeout(function () { if (fxSrc) fxSrc.classList.add("emerge"); }, wait + 80));   // the badge bottle leaves its box
+    fxT.push(setTimeout(function () { mistRun(cv, cx, cy - hb / 2 + hb * 97 / 380, rgb, 1300); }, wait + 3150));
+    fxT.push(setTimeout(function () { fx.classList.add("show"); }, wait + 3700));
+    fxT.push(setTimeout(function () { if (fxSrc) fxSrc.classList.remove("emerge"); }, wait + 8300));
+    fxT.push(setTimeout(clearFx, wait + 9800));
+    fxSrc = src;
   }
 
   function reveal(wait) {   // hero carousel
     var el = $(".cf-item.on", stageEl); if (!el) return;
-    playFx(el, function () { var r = $(".cf-mist", el).getBoundingClientRect(); return { x: r.left, y: r.top }; }, P[cf.i], wait);
+    playFx(el, function () { var r = $(".cf-bw", el).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; }, P[cf.i], wait);
   }
   function revealDialog(p, wait) {   // product dialog
     var el = $(".pd", pDlg); if (!el) return;
-    playFx(el, function () {
-      var r = $(".bt", el).getBoundingClientRect();
-      return { x: r.left + r.width / 2, y: Math.max(0, r.top + r.height * 0.05) };
-    }, p, wait);
+    playFx(el, function () { var r = $(".bt", el).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; }, p, wait);
   }
   window.addEventListener("scroll", function () {   // hero spray: drop it once the hero has scrolled away
     if (fx && fxSrc && !pDlg.open && Math.abs(window.scrollY - fxY) > 80) clearFx();
