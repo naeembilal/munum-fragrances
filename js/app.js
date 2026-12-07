@@ -202,7 +202,7 @@
     $$(".add", pDlg).forEach(syncAddBtn);
     if (!pDlg.open) pDlg.showModal();
     $("#productBody").scrollTop = 0;
-    pdCur = p; revealDialog(p, 450);
+    pdCur = p; revealDialog(p, 0);
   }
 
   /* ---------------- cart drawer ---------------- */
@@ -389,9 +389,9 @@
   }
 
   /* ---------------- full-screen spray ----------------
-     A glass bottle rises out of its box to the middle of the screen, the gold cap lifts away, the atomiser is pressed
-     and a fine mist fills the whole screen. The mist settles as stains that spell out the fragrance's details.
-     Shared by the hero carousel and the product dialog. `wait` = ms to let the carousel / dialog settle first. */
+     Hero: the real box lifts off the carousel to centre stage, the real bottle slides out of it and a fine mist fills the
+     whole screen. The mist settles as stains that spell out the fragrance's details.
+     Product dialog: a full-screen stage that plays the same box -> bottle -> mist, then inks the details in. */
   var fx = null, fxT = [], fxSrc = null, fxY = 0, fxRaf = 0;
   // Stain centres as % of the viewport: kept to the margins and corners on wide screens.
   var FX_POS = {
@@ -401,37 +401,6 @@
     small: [[22, 14], [78, 30], [24, 55], [76, 76]],
     heroSmall: [[19, 0.33], [81, 0.33], [19, 0.78], [81, 0.78]]   // phone hero: x in %, y as a fraction of the carousel's height, so it clears the headline on any screen height
   };
-  // Vector bottle: tinted glass and liquid (the fragrance's palette), gold collar and atomiser, gold-banded cap.
-  var BOTTLE_SVG =
-    '<svg viewBox="0 0 200 380" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
-    '<defs>' +
-    '<linearGradient id="fxG" x1="0" x2="1"><stop offset="0" stop-color="#6b4c1b"/><stop offset=".22" stop-color="#e8cd8a"/><stop offset=".42" stop-color="#fff2cc"/><stop offset=".64" stop-color="#b98a3c"/><stop offset="1" stop-color="#5e4216"/></linearGradient>' +
-    '<linearGradient id="fxL" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--p2)"/><stop offset="1" style="stop-color:var(--p1)"/></linearGradient>' +
-    '<linearGradient id="fxC" x1="0" x2="1"><stop offset="0" stop-color="#0b0907"/><stop offset=".3" stop-color="#3b2f1c"/><stop offset=".5" stop-color="#1a1510"/><stop offset="1" stop-color="#070605"/></linearGradient>' +
-    '<linearGradient id="fxH" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>' +
-    '</defs>' +
-    '<ellipse cx="100" cy="368" rx="78" ry="8" fill="#000" opacity=".45"/>' +
-    '<rect x="34" y="168" width="132" height="196" rx="15" fill="#fff" fill-opacity=".07" stroke="#fff" stroke-opacity=".4" stroke-width="1.5"/>' +
-    '<rect x="41" y="190" width="118" height="167" rx="10" fill="url(#fxL)" opacity=".94"/>' +
-    '<ellipse cx="100" cy="190" rx="59" ry="5" fill="#fff" opacity=".28"/>' +
-    '<rect x="34" y="338" width="132" height="26" rx="12" fill="#fff" fill-opacity=".13"/>' +
-    '<rect x="48" y="178" width="9" height="176" rx="4.5" fill="url(#fxH)" opacity=".7"/>' +
-    '<rect x="141" y="184" width="4" height="150" rx="2" fill="url(#fxH)" opacity=".4"/>' +
-    '<rect x="60" y="238" width="80" height="74" rx="3" fill="#0d0b09" fill-opacity=".62" stroke="#d4af6a" stroke-width="1.2"/>' +
-    '<rect x="65" y="243" width="70" height="64" rx="2" fill="none" stroke="#d4af6a" stroke-opacity=".5" stroke-width=".6"/>' +
-    '<text x="100" y="272" text-anchor="middle" font-family="Cormorant Garamond,Georgia,serif" font-size="13" letter-spacing="3" fill="#e8cd8a">MUNUM</text>' +
-    '<line x1="78" y1="281" x2="122" y2="281" stroke="#d4af6a" stroke-width=".7"/>' +
-    '<text x="100" y="293" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="5.5" letter-spacing="2.2" fill="#e8cd8a" opacity=".85">EXTRAIT DE PARFUM</text>' +
-    '<rect x="78" y="146" width="44" height="26" rx="4" fill="url(#fxG)"/>' +
-    '<rect x="72" y="138" width="56" height="12" rx="3" fill="url(#fxG)"/>' +
-    '<rect x="92" y="118" width="16" height="22" fill="#8f6c2b"/>' +
-    '<g class="nzl"><rect x="87" y="104" width="26" height="17" rx="4" fill="url(#fxG)"/><rect x="97" y="97" width="6" height="8" rx="2" fill="#c9a24c"/><circle cx="100" cy="97" r="2.2" fill="#2a1f0c"/></g>' +
-    '<g class="cap"><rect x="68" y="10" width="64" height="132" rx="9" fill="url(#fxC)"/>' +
-    '<rect x="66" y="10" width="68" height="9" rx="4" fill="url(#fxG)"/><rect x="66" y="128" width="68" height="14" rx="4" fill="url(#fxG)"/>' +
-    '<rect x="75" y="26" width="6" height="98" rx="3" fill="#fff" opacity=".2"/><rect x="118" y="26" width="3" height="98" rx="1.5" fill="#fff" opacity=".08"/>' +
-    '<rect x="66" y="74" width="68" height="3" fill="url(#fxG)" opacity=".8"/></g>' +
-    '</svg>';
-
   function fxEl() {
     if (fx) return fx;
     fx = document.createElement("div");
@@ -516,45 +485,59 @@
       return;
     }
     var W = window.innerWidth, H = window.innerHeight, phone = W <= 600;
-    var hb = phone ? H * .3 : Math.min(H * .46, 460), wb = hb * 200 / 380, cx = W / 2, cy = phone ? H * .74 : H * .57;
-    var o = origin(), s0 = Math.min(.5, o.h / hb), dx = o.x - cx, dy = o.y - cy;
-    var veil = document.createElement("div"), cv = document.createElement("canvas"), b = document.createElement("div");
-    veil.className = "fx-veil"; cv.className = "fx-mist"; b.className = "fxb";
-    b.style.cssText = "width:" + wb + "px;height:" + hb + "px;left:" + (cx - wb / 2) + "px;top:" + (cy - hb / 2) + "px";
-    b.innerHTML = BOTTLE_SVG;
-    fx.insertBefore(cv, fx.firstChild); fx.insertBefore(veil, fx.firstChild); fx.appendChild(b);
-    var cap = $(".cap", b), nzl = $(".nzl", b), rgb = hexRgb(p.palette.colors[1]).map(function (v) { return Math.round(v + (255 - v) * .5); });
+    var hbx = phone ? H * .3 : Math.min(H * .5, 520), wbx = hbx * 562 / 832, cx = W / 2, cy = phone ? H * .54 : H * .5;
+    var o = origin(), s0 = Math.min(1.3, o.h / hbx), dx = o.x - cx, dy = o.y - cy;
+    var veil = document.createElement("div"), cv = document.createElement("canvas"), st = document.createElement("div");
+    veil.className = "fx-veil"; cv.className = "fx-mist"; st.className = "fxs";
+    st.style.cssText = "width:" + wbx + "px;height:" + hbx + "px;left:" + (cx - wbx / 2) + "px;top:" + (cy - hbx / 2) + "px";
+    st.innerHTML = '<img class="fxbox" src="' + esc(p.image) + '" alt=""><span class="fxb"><img src="' + esc(p.bottle) + '" alt=""></span>';
+    fx.insertBefore(cv, fx.firstChild); fx.insertBefore(veil, fx.firstChild); fx.appendChild(st);
+    var bt = $(".fxb", st), rgb = mistRgb(p), home = "translate(" + dx + "px," + dy + "px) scale(" + s0 + ")";
     var E = "cubic-bezier(.22,.8,.2,1)";
     veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, delay: wait, easing: "ease-out", fill: "both" });
     veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1300, delay: wait + 8200, easing: "ease-in", fill: "forwards" });
-    b.animate([   // rises out of the box, grows to centre stage and settles
-      { opacity: 0, transform: "translate(" + dx + "px," + dy + "px) scale(" + s0 + ") rotate(16deg)" },
-      { opacity: 1, offset: .22 },
-      { opacity: 1, transform: "translate(0,-3%) scale(1.05) rotate(-3deg)", offset: .78 },
-      { opacity: 1, transform: "none" }], { duration: 1600, delay: wait, easing: E, fill: "both" });
-    b.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translate(" + dx + "px," + dy + "px) scale(" + s0 + ") rotate(10deg)" }],
+    st.animate([   // the box lifts off the carousel to centre stage
+      { opacity: 0, transform: home },
+      { opacity: 1, offset: .12 },
+      { opacity: 1, transform: "none" }], { duration: 1300, delay: wait, easing: E, fill: "both" });
+    st.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: home }],
       { duration: 1100, delay: wait + 7600, easing: "cubic-bezier(.5,0,.8,.3)", fill: "forwards" });
-    cap.style.transformBox = "fill-box"; cap.style.transformOrigin = "50% 100%";
-    cap.animate([   // the cap lifts, tips away and fades
-      { transform: "none", opacity: 1 },
-      { transform: "translateY(-34%) rotate(-3deg)", opacity: 1, offset: .38 },
-      { transform: "translate(70%,-140%) rotate(30deg)", opacity: 0 }], { duration: 1400, delay: wait + 1800, easing: "cubic-bezier(.3,.1,.25,1)", fill: "both" });
-    nzl.animate([{ transform: "none" }, { transform: "translateY(6px)" }, { transform: "none" }], { duration: 280, delay: wait + 3100, easing: "ease-in-out" });
-    fxT.push(setTimeout(function () { if (fxSrc) fxSrc.classList.add("emerge"); }, wait + 80));   // the badge bottle leaves its box
-    fxT.push(setTimeout(function () { mistRun(cv, cx, cy - hb / 2 + hb * 97 / 380, rgb, 1300); }, wait + 3150));
+    bt.animate([   // the bottle slides out of the box
+      { opacity: 0, transform: "translate(-88%,-8%) scale(.55) rotate(-12deg)" },
+      { opacity: 1, offset: .2 },
+      { opacity: 1, transform: "translate(8%,-16%) scale(1.06) rotate(4deg)", offset: .75 },
+      { opacity: 1, transform: "none" }], { duration: 1600, delay: wait + 1000, easing: E, fill: "both" });
+    bt.animate([{ transform: "none" }, { transform: "translateY(-12px) rotate(-5deg)" }, { transform: "none" }], { duration: 480, delay: wait + 3000, easing: "ease-in-out" });
+    fxT.push(setTimeout(function () { if (fxSrc) fxSrc.classList.add("emerge"); }, wait + 80));   // the badge bottle leaves the carousel
+    fxT.push(setTimeout(function () { var r = bt.getBoundingClientRect(); mistRun(cv, r.left + r.width / 2, r.top + r.height * .08, rgb, 1300); }, wait + 3150));
     fxT.push(setTimeout(function () { fx.classList.add("show"); }, wait + 3700));
     fxT.push(setTimeout(function () { if (fxSrc) fxSrc.classList.remove("emerge"); }, wait + 8300));
     fxT.push(setTimeout(clearFx, wait + 9800));
     fxSrc = src;
   }
+  function mistRgb(p) { return hexRgb(p.palette.colors[1]).map(function (v) { return Math.round(v + (255 - v) * .5); }); }
 
   function reveal(wait) {   // hero carousel
     var el = $(".cf-item.on", stageEl); if (!el) return;
-    playFx(el, function () { var r = $(".cf-bw", el).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; }, P[cf.i], wait);
+    playFx(el, function () { var r = $(".cf-box", el).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; }, P[cf.i], wait);
   }
-  function revealDialog(p, wait) {   // product dialog
-    var el = $(".pd", pDlg); if (!el) return;
-    playFx(el, function () { var r = $(".bt", el).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; }, p, wait);
+  function revealDialog(p, wait) {   // product details: box and bottle play in, mist sprays, then the details ink in
+    var pd = $(".pd", pDlg); if (!pd) return;
+    clearFx();
+    $$(".pd-info > *", pd).forEach(function (el, i) { el.style.setProperty("--i", i); });
+    pd.classList.remove("play");
+    if (reduceMotion.matches) return;
+    void pd.offsetWidth; pd.classList.add("play");
+    fxEl(); fx.setAttribute("style", pal(p));
+    if (!hasPopover) pDlg.appendChild(fx);
+    var cv = document.createElement("canvas"); cv.className = "fx-mist"; fx.appendChild(cv);
+    if (hasPopover) { try { fx.showPopover(); } catch (e) {} }
+    fxT.push(setTimeout(function () {
+      var b = $(".pd-stack .bt", pd); if (!b) return;
+      var r = b.getBoundingClientRect();
+      mistRun(cv, r.left + r.width / 2, r.top + r.height * .08, mistRgb(p), 1300);
+    }, wait + 2500));
+    fxT.push(setTimeout(clearFx, wait + 6500));
   }
   window.addEventListener("scroll", function () {   // hero spray: drop it once the hero has scrolled away
     if (fx && fxSrc && !pDlg.open && Math.abs(window.scrollY - fxY) > 80) clearFx();
@@ -574,7 +557,6 @@
     $("#cfNext").addEventListener("click", function () { go(cf.i + 1, true); });
     dotsEl.addEventListener("click", function (e) { var d = e.target.closest(".cf-dot"); if (d) go(+d.dataset.i, true); });
     panelEl.addEventListener("click", function (e) { if (e.target.closest("[data-spritz]")) reveal(0); });
-    setTimeout(function () { reveal(300); }, 600);   // first visit: play it once for the opening fragrance
 
     // Keyboard: arrows move the carousel; focus follows the centre item.
     stageEl.addEventListener("keydown", function (e) {
