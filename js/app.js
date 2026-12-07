@@ -401,7 +401,8 @@
     wide:  [[10, 22], [90, 17], [10, 66], [90, 60], [13, 90], [88, 88]],
     mid:   [[12, 10], [76, 10], [27, 10], [76, 22]],   // tablet: one row in the dialog's image band, clear of the text
     heroMid: [[19, 32], [81, 32], [19, 50], [81, 50]],   // tablet hero: the carousel's side zones, clear of the headline and the buy row
-    small: [[22, 14], [78, 30], [24, 55], [76, 76]]
+    small: [[22, 14], [78, 30], [24, 55], [76, 76]],
+    heroSmall: [[19, 0.33], [81, 0.33], [19, 0.78], [81, 0.78]]   // phone hero: x in %, y as a fraction of the carousel's height, so it clears the headline on any screen height
   };
 
   function fxEl() {
@@ -421,6 +422,10 @@
   }
   function buildFx(p) {
     var w = window.innerWidth, pos = w <= 600 ? FX_POS.small : w <= 900 ? (pDlg.open ? FX_POS.mid : FX_POS.heroMid) : FX_POS.wide, n = p.notes || {};
+    if (w <= 600 && !pDlg.open && stageEl) {   // phone hero: anchor the rows to the carousel
+      var sr = stageEl.getBoundingClientRect();
+      pos = FX_POS.heroSmall.map(function (a) { return [a[0], (sr.top + sr.height * a[1]) / window.innerHeight * 100]; });
+    }
     var items = [["Top", n.top], ["Heart", n.heart], ["Base", n.base], ["Family", [p.family]], ["Occasions", p.occasions], ["Mood", [p.audience + " · " + p.mood]]];
     var html = "", k, d;
     for (k = 0; k < pos.length; k++) {

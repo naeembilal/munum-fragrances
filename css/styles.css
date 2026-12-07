@@ -544,6 +544,9 @@ h1{line-height:.98}
 @media (min-width:601px) and (max-width:900px){
   .fx{--sw:112px}
 }
+@media (max-width:600px){
+  .fx{--sw:min(112px,34vw)}
+}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
   .js .reveal{opacity:1;transform:none}
