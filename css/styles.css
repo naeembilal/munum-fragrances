@@ -454,6 +454,7 @@ h1{line-height:.98}
 #productDialog .pyramid div,#productDialog .pd-buy{border-color:var(--line-dark)}
 #productDialog .occ li,#productDialog .chip{border-color:var(--line-dark)}
 #productDialog .caution{background:rgba(255,255,255,.05);border-left-color:var(--gold);color:#d9d1c4}
+#productDialog .caution p{color:inherit}
 #productDialog .chip[aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
 #productDialog .btn-ink{background:var(--gold-grad);color:var(--ink);box-shadow:none}
 #productDialog .btn-line{border-color:var(--line-dark);color:var(--ivory)}
