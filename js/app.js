@@ -485,7 +485,7 @@
       return;
     }
     var W = window.innerWidth, H = window.innerHeight, phone = W <= 600;
-    var hbx = phone ? H * .3 : Math.min(H * .5, 520), wbx = hbx * 562 / 832, cx = W / 2, cy = phone ? H * .54 : H * .5;
+    var hbx = phone ? H * .26 : Math.min(H * .5, 520), wbx = hbx * 562 / 832, cx = W / 2, cy = phone ? H * .54 : H * .5;
     var o = origin(), s0 = Math.min(1.3, o.h / hbx), dx = o.x - cx, dy = o.y - cy;
     var veil = document.createElement("div"), cv = document.createElement("canvas"), st = document.createElement("div");
     veil.className = "fx-veil"; cv.className = "fx-mist"; st.className = "fxs";
