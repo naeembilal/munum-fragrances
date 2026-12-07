@@ -399,7 +399,8 @@
   // Stain centres as % of the viewport: kept to the margins and corners on wide screens.
   var FX_POS = {
     wide:  [[10, 22], [90, 17], [10, 66], [90, 60], [13, 90], [88, 88]],
-    mid:   [[20, 13], [80, 25], [22, 52], [78, 66], [24, 88], [76, 90]],
+    mid:   [[12, 10], [76, 10], [27, 10], [76, 22]],   // tablet: one row in the dialog's image band, clear of the text
+    heroMid: [[19, 32], [81, 32], [19, 50], [81, 50]],   // tablet hero: the carousel's side zones, clear of the headline and the buy row
     small: [[22, 14], [78, 30], [24, 55], [76, 76]]
   };
 
@@ -419,7 +420,7 @@
     if (hasPopover) { try { if (fx.matches(":popover-open")) fx.hidePopover(); } catch (e) {} }
   }
   function buildFx(p) {
-    var w = window.innerWidth, pos = w <= 600 ? FX_POS.small : w <= 900 ? FX_POS.mid : FX_POS.wide, n = p.notes || {};
+    var w = window.innerWidth, pos = w <= 600 ? FX_POS.small : w <= 900 ? (pDlg.open ? FX_POS.mid : FX_POS.heroMid) : FX_POS.wide, n = p.notes || {};
     var items = [["Top", n.top], ["Heart", n.heart], ["Base", n.base], ["Family", [p.family]], ["Occasions", p.occasions], ["Mood", [p.audience + " · " + p.mood]]];
     var html = "", k, d;
     for (k = 0; k < pos.length; k++) {
