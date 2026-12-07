@@ -321,7 +321,7 @@
   var cf = { i: 0, n: P.length, drag: false, moved: false };
   var heroEl = $(".hero"), stageEl = $("#cfStage"), panelEl = $("#cfPanel"), dotsEl = $("#cfDots"), motifEl = $("#motif"), statusEl = $("#cfStatus");
   var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var MOTIF_COUNT = 14;
+  var MOTIF_COUNT = 14, revealEl = null;
 
   function offset(i) {   // shortest signed distance on the loop, in [-n/2, n/2)
     var h = cf.n / 2;
@@ -342,6 +342,9 @@
     dotsEl.innerHTML = P.map(function (p, i) {
       return '<button type="button" class="cf-dot" data-i="' + i + '" aria-label="Show ' + esc(p.name) + '"><span></span></button>';
     }).join("");
+    revealEl = document.createElement("div");
+    revealEl.className = "cf-reveal"; revealEl.setAttribute("aria-hidden", "true");
+    stageEl.parentNode.appendChild(revealEl);
     layout(); panel(); theme(false);
   }
 
@@ -389,17 +392,48 @@
     motifEl.innerHTML = html;
   }
 
-  function spritz() {
-    var el = $(".cf-item.on", stageEl); if (!el || reduceMotion.matches) return;
-    el.classList.remove("spritz"); void el.offsetWidth; el.classList.add("spritz");
-    clearTimeout(spritz.t); spritz.t = setTimeout(function () { el.classList.remove("spritz"); }, 2200);
+  /* Select sequence: the bottle slides out of the box, turns and sprays; the mist lands as three stains
+     (top / heart / base notes). `wait` = ms for the carousel to finish moving before the bottle comes out. */
+  var rv = { t: [] };
+  function clearReveal() {
+    rv.t.forEach(clearTimeout); rv.t = [];
+    revealEl.classList.remove("show", "still");
+    $$(".cf-item.emerge", stageEl).forEach(function (el) { el.classList.remove("emerge"); });
+  }
+  function buildReveal(p) {
+    var n = p.notes || {};
+    revealEl.setAttribute("style", pal(p));
+    revealEl.innerHTML = [["top", "Top"], ["heart", "Heart"], ["base", "Base"]].map(function (g, k) {
+      var list = (n[g[0]] || []).slice(0, window.innerWidth <= 600 ? 2 : 3).map(esc).join(" · ");
+      return '<div class="stain s' + (k + 1) + '" style="--n:' + k + '"><b>' + g[1] + '</b><span>' + list + '</span></div>';
+    }).join("");
+  }
+  function aim(el) {   // point every stain's start at the bottle nozzle so it looks sprayed from it
+    var nz = $(".cf-mist", el).getBoundingClientRect();
+    $$(".stain", revealEl).forEach(function (s) {
+      var r = s.getBoundingClientRect();
+      s.style.setProperty("--sx", Math.round(nz.left - (r.left + r.width / 2)) + "px");
+      s.style.setProperty("--sy", Math.round(nz.top - (r.top + r.height / 2)) + "px");
+    });
+  }
+  function reveal(wait) {
+    var el = $(".cf-item.on", stageEl); if (!el || !revealEl) return;
+    clearReveal(); buildReveal(P[cf.i]);
+    if (reduceMotion.matches) {   // no motion: just show the notes for a few seconds
+      revealEl.classList.add("show", "still");
+      rv.t.push(setTimeout(function () { revealEl.classList.remove("show", "still"); }, 6000));
+      return;
+    }
+    el.style.setProperty("--d", wait + "ms"); void el.offsetWidth; el.classList.add("emerge");
+    rv.t.push(setTimeout(function () { aim(el); revealEl.classList.add("show"); }, wait + 800));
+    rv.t.push(setTimeout(function () { el.classList.remove("emerge"); }, wait + 2600));
   }
 
-  function go(i, spin) {
+  function go(i, play) {
     var next = ((i % cf.n) + cf.n) % cf.n;
-    if (next === cf.i) { if (spin) spritz(); return; }
+    if (next === cf.i) { if (play) reveal(0); return; }
     cf.i = next; layout(); panel(); theme(true);
-    if (spin) spritz();
+    if (play) reveal(450); else clearReveal();
   }
 
   function initHero() {
@@ -408,7 +442,8 @@
     $("#cfPrev").addEventListener("click", function () { go(cf.i - 1, true); });
     $("#cfNext").addEventListener("click", function () { go(cf.i + 1, true); });
     dotsEl.addEventListener("click", function (e) { var d = e.target.closest(".cf-dot"); if (d) go(+d.dataset.i, true); });
-    panelEl.addEventListener("click", function (e) { if (e.target.closest("[data-spritz]")) spritz(); });
+    panelEl.addEventListener("click", function (e) { if (e.target.closest("[data-spritz]")) reveal(0); });
+    setTimeout(function () { reveal(300); }, 600);   // first visit: play it once for the opening fragrance
 
     // Keyboard: arrows move the carousel; focus follows the centre item.
     stageEl.addEventListener("keydown", function (e) {
