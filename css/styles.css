@@ -398,8 +398,8 @@ h1{line-height:.98}
 .cf-box img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
 .cf-item.on .cf-box{box-shadow:0 0 0 1px rgba(212,175,106,.8),0 0 70px 8px color-mix(in srgb,var(--p2) 60%,transparent),0 40px 70px -20px rgba(0,0,0,.9)}
 .cf-bw{position:absolute;right:-17%;bottom:-5%;width:46%;aspect-ratio:420/600}
-.cf-bt{display:block;width:100%;height:100%;border-radius:999px 999px 8px 8px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 18px 34px -10px rgba(0,0,0,.8);background:var(--p1)}
-.cf-bt img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+.cf-bt{display:block;width:100%;height:100%;filter:drop-shadow(0 14px 14px rgba(0,0,0,.7))}
+.cf-bt img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom;pointer-events:none}
 /* Select sequence (see playFx in app.js): the badge bottle leaves its box (.emerge), a vector bottle takes over centre stage. */
 .cf-bw{transition:opacity .5s ease}
 .cf-item.emerge .cf-bw{opacity:0;transition-duration:.25s}
@@ -415,8 +415,8 @@ h1{line-height:.98}
 .fxtray::before{content:"";position:absolute;inset:6%;border-radius:2px;background:#0c0b09;box-shadow:inset 0 2px 14px #000}
 .fxplinth{position:absolute;left:-8%;width:116%;top:73%;height:10%;border-radius:50%;opacity:0;background:radial-gradient(ellipse at 50% 22%,color-mix(in srgb,var(--p2) 34%,#1a1d22) 0,color-mix(in srgb,var(--p2) 16%,#0b0c0e) 55%,#040405 100%);box-shadow:inset 0 2px 5px rgba(255,255,255,.45),inset 0 -6px 12px rgba(0,0,0,.6),0 0 0 1px rgba(212,175,106,.6),0 14px 26px rgba(0,0,0,.75),0 0 38px 2px color-mix(in srgb,var(--p2) 26%,transparent)}
 .fxv{display:block;width:100%;height:100%;object-fit:cover;border-radius:4px;background:#050506;box-shadow:0 40px 70px -20px rgba(0,0,0,.85),0 0 0 1px rgba(212,175,106,.5),0 0 90px 8px color-mix(in srgb,var(--p2) 38%,transparent)}
-.fxb{position:absolute;right:-20%;bottom:-5%;width:46%;aspect-ratio:420/600;border-radius:999px 999px 6px 6px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 18px 34px -8px rgba(0,0,0,.8);background:var(--p1);opacity:0}
-.fxb img{display:block;width:100%;height:100%;object-fit:cover}
+.fxb{position:absolute;right:-20%;bottom:-5%;width:46%;aspect-ratio:420/600;filter:drop-shadow(0 18px 18px rgba(0,0,0,.75)) drop-shadow(0 0 34px color-mix(in srgb,var(--p2) 32%,transparent));opacity:0}
+.fxb img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom}
 .fx .stain{position:absolute;z-index:2;left:var(--x);top:var(--y);translate:-50% -50%;width:var(--sw);padding:1.5rem 1.1rem;text-align:center;border-radius:46% 54% 52% 48%/52% 46% 54% 48%;opacity:0;isolation:isolate}
 .fx .stain::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(closest-side,color-mix(in srgb,var(--p2) 46%,rgba(10,9,8,.92)) 56%,transparent 100%);filter:blur(8px);box-shadow:0 0 70px 6px color-mix(in srgb,var(--p2) 28%,transparent)}
 .fx .stain::after{content:"";position:absolute;z-index:-1;right:-3%;top:-4%;width:.9em;height:.9em;border-radius:50%;background:color-mix(in srgb,var(--p2) 55%,rgba(10,9,8,.8));filter:blur(2px);box-shadow:-9em 7em 0 .2em color-mix(in srgb,var(--p2) 45%,rgba(10,9,8,.8)),-1.5em 9em 0 -.2em color-mix(in srgb,var(--p2) 50%,rgba(10,9,8,.8)),-11em -.4em 0 -.3em color-mix(in srgb,var(--p2) 45%,rgba(10,9,8,.8))}
@@ -450,7 +450,7 @@ h1{line-height:.98}
 #productDialog .pd-media::after{display:none}
 #productDialog .pd-stack{width:min(64%,340px);top:max(2.5rem,calc(50dvh - 240px))}
 #productDialog .pd-stack>img{box-shadow:0 40px 70px -20px rgba(0,0,0,.85),0 0 0 1px rgba(212,175,106,.5),0 0 90px 8px color-mix(in srgb,var(--a2) 38%,transparent)}
-#productDialog .pd-stack .bt{right:-20%;bottom:-5%;width:46%}
+#productDialog .pd-stack .bt{right:-28%;bottom:-6%;width:64%}
 #productDialog .pd-info{background:none;color:var(--ivory);padding:clamp(2rem,5vw,4.5rem) clamp(1.6rem,4vw,4rem)}
 #productDialog .pd-info h2{color:var(--ivory)}
 #productDialog .pd-type,#productDialog .pd-family,#productDialog .pyramid dt{color:var(--gold)}
@@ -525,8 +525,8 @@ h1{line-height:.98}
 .motif[data-m=smoke] i{width:calc(var(--s)*150px);height:calc(var(--s)*150px);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--a2) 45%,transparent),transparent 68%);filter:blur(14px)}
 
 /* ---------- bottle badges on cards and in the product dialog ---------- */
-.bt{position:absolute;right:7%;bottom:8%;width:25%;aspect-ratio:420/600;border-radius:999px 999px 6px 6px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 14px 26px -8px rgba(0,0,0,.7);z-index:2;background:var(--a1)}
-.bt img{display:block;width:100%;height:100%;object-fit:cover}
+.bt{position:absolute;right:7%;bottom:8%;width:25%;aspect-ratio:420/600;filter:drop-shadow(0 12px 14px rgba(0,0,0,.7));z-index:2}
+.bt img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom}
 .card-media .bt{right:6%;bottom:7%;width:24%}
 .pd-stack .bt{right:-16%;bottom:-4%;width:40%;min-width:64px}
 
