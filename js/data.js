@@ -119,7 +119,7 @@ window.PRODUCTS = [
     audience: "For Men",
     type: "EXTRAIT DE PARFUM",
     sizes: SIZES(),
-    image: "assets/axion.jpg", bottle: "assets/bottles/axion.jpg", theme: { motif: "waves" },
+    image: "assets/axion.jpg", bottle: "assets/bottles/axion.jpg", video: "assets/axion-reveal.mp4", poster: "assets/axion-reveal.jpg", theme: { motif: "waves" },
     palette: { label: "Black with neon yellow & blue", colors: ["#0B0B0F", "#C6E21B", "#1E78C8"] },
     family: "Aquatic Fresh",
     families: ["aquatic", "citrus", "woody"],

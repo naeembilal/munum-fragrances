@@ -64,7 +64,7 @@ em{font-style:italic;color:var(--gold-deep)}
 .site-header.solid{background:rgba(14,13,12,.78);backdrop-filter:blur(16px) saturate(1.3);border-color:var(--line-dark)}
 .bar{display:flex;align-items:center;justify-content:space-between;height:76px;gap:1rem}
 .brand{display:flex;align-items:center;gap:.8rem;text-decoration:none;color:inherit}
-.glyph{width:18px;height:29px;color:var(--gold)}
+.glyph{display:block;flex:none;width:18px;height:44px;background:var(--gold);-webkit-mask:url(../assets/logo-mark.png) center/contain no-repeat;mask:url(../assets/logo-mark.png) center/contain no-repeat}
 .brand-text{display:flex;flex-direction:column;line-height:1}
 .brand-text b{font:600 1.25rem/1 var(--sans);letter-spacing:.22em}
 .brand-text small{font:500 .6rem/1 var(--sans);letter-spacing:.42em;margin-top:.4rem;color:var(--muted-dark)}
@@ -410,6 +410,11 @@ h1{line-height:.98}
 .fx-mist{position:absolute;inset:0;width:100%;height:100%}
 .fxs{position:absolute;opacity:0}
 .fxbox{display:block;width:100%;height:100%;border-radius:4px;box-shadow:0 40px 70px -20px rgba(0,0,0,.8),0 0 0 1px rgba(212,175,106,.5),0 0 80px 6px color-mix(in srgb,var(--p2) 40%,transparent)}
+.fxs .fxb{left:21%;top:22%;right:auto;bottom:auto;width:58%}
+.fxtray{position:absolute;inset:1.2% 1.4%;border-radius:3px;background:linear-gradient(160deg,#17140f,#070605);box-shadow:inset 0 0 0 1px rgba(212,175,106,.4),0 40px 70px -20px rgba(0,0,0,.8)}
+.fxtray::before{content:"";position:absolute;inset:6%;border-radius:2px;background:#0c0b09;box-shadow:inset 0 2px 14px #000}
+.fxplinth{position:absolute;left:-8%;width:116%;top:73%;height:10%;border-radius:50%;opacity:0;background:radial-gradient(ellipse at 50% 18%,rgba(255,255,255,.7) 0,color-mix(in srgb,var(--p2) 62%,#e8f2ff) 26%,color-mix(in srgb,var(--p2) 30%,#0a0a0c) 62%,#050506 100%);box-shadow:0 0 0 1px rgba(212,175,106,.55),0 16px 30px rgba(0,0,0,.7),0 0 70px 6px color-mix(in srgb,var(--p2) 45%,transparent)}
+.fxv{display:block;width:100%;height:100%;object-fit:cover;border-radius:4px;background:#050506;box-shadow:0 40px 70px -20px rgba(0,0,0,.85),0 0 0 1px rgba(212,175,106,.5),0 0 90px 8px color-mix(in srgb,var(--p2) 38%,transparent)}
 .fxb{position:absolute;right:-20%;bottom:-5%;width:46%;aspect-ratio:420/600;border-radius:999px 999px 6px 6px;overflow:hidden;border:2px solid var(--gold);box-shadow:0 18px 34px -8px rgba(0,0,0,.8);background:var(--p1);opacity:0}
 .fxb img{display:block;width:100%;height:100%;object-fit:cover}
 .fx .stain{position:absolute;z-index:2;left:var(--x);top:var(--y);translate:-50% -50%;width:var(--sw);padding:1.5rem 1.1rem;text-align:center;border-radius:46% 54% 52% 48%/52% 46% 54% 48%;opacity:0;isolation:isolate}
@@ -460,6 +465,8 @@ h1{line-height:.98}
 #productDialog .btn-line{border-color:var(--line-dark);color:var(--ivory)}
 #productDialog .btn-line:hover{border-color:var(--gold);color:var(--gold)}
 #productDialog .close{z-index:4;top:clamp(18px,2.4vw,36px);right:clamp(18px,2.4vw,36px);background:rgba(14,13,12,.6);border-color:var(--line-dark);color:var(--ivory)}
+#productDialog .pd-vstack{width:min(58%,300px)}
+.pd-vid{display:block;width:100%;aspect-ratio:9/16;max-height:78dvh;object-fit:cover;border-radius:4px;background:#050506;box-shadow:0 40px 70px -20px rgba(0,0,0,.85),0 0 0 1px rgba(212,175,106,.5),0 0 90px 8px color-mix(in srgb,var(--a2) 38%,transparent)}
 .pd.play .pd-stack>img{animation:boxin 1.2s var(--ease) .25s both}
 .pd.play .pd-stack .bt{animation:btout 1.6s var(--ease) 1s both}
 .pd.play .pd-info>*{animation:inkin 1.2s var(--ease) both;animation-delay:calc(2.7s + var(--i,0)*.08s)}
@@ -473,6 +480,7 @@ h1{line-height:.98}
   #productDialog .pd{grid-template-columns:1fr}
   #productDialog .pd-media{padding:3.5rem 1rem 1.5rem;place-items:center}
   #productDialog .pd-stack{position:relative;top:0;width:min(52%,220px)}
+  #productDialog .pd-vstack{width:min(58%,230px)}
 }
 .btn-line{border-color:var(--line);color:var(--ink);background:transparent}
 .btn-line:hover{border-color:var(--gold-deep);color:var(--gold-deep)}
