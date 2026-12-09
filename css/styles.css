@@ -464,7 +464,9 @@ h1{line-height:.98}
 #productDialog .btn-ink{background:var(--gold-grad);color:var(--ink);box-shadow:none}
 #productDialog .btn-line{border-color:var(--line-dark);color:var(--ivory)}
 #productDialog .btn-line:hover{border-color:var(--gold);color:var(--gold)}
-#productDialog .close{z-index:4;top:clamp(18px,2.4vw,36px);right:clamp(18px,2.4vw,36px);background:rgba(14,13,12,.6);border-color:var(--line-dark);color:var(--ivory)}
+#productDialog::before{content:"";position:absolute;left:0;right:0;top:0;height:88px;z-index:3;pointer-events:none;background:linear-gradient(#060504 35%,rgba(6,5,4,0));opacity:0;transition:opacity .25s ease}
+#productDialog.scrolled::before{opacity:1}
+#productDialog .close{z-index:4;top:clamp(18px,2.4vw,36px);right:clamp(18px,2.4vw,36px);background:rgba(14,13,12,.96);box-shadow:0 0 0 6px rgba(6,5,4,.55),0 6px 18px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-color:var(--line-dark);color:var(--ivory)}
 #productDialog .pd-vstack{width:min(58%,300px)}
 .pd-vid{display:block;width:100%;aspect-ratio:9/16;max-height:78dvh;object-fit:cover;border-radius:4px;background:#050506;box-shadow:0 40px 70px -20px rgba(0,0,0,.85),0 0 0 1px rgba(212,175,106,.5),0 0 90px 8px color-mix(in srgb,var(--a2) 38%,transparent)}
 .pd.play .pd-stack>img{animation:boxin 1.2s var(--ease) .25s both}

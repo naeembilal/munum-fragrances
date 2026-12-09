@@ -177,7 +177,7 @@
   var pDlg = $("#productDialog"), lastFocus, pdCur = null;
   function openProduct(id) {
     var p = byId[id]; if (!p) return;
-    lastFocus = document.activeElement;
+    lastFocus = document.activeElement; pDlg.classList.remove("scrolled");
     var rows = [["Top", p.notes.top], ["Heart", p.notes.heart], ["Base", p.notes.base]];
     $("#productBody").innerHTML =
       '<div class="pd" style="' + grad(p) + '">' +
@@ -677,6 +677,7 @@
     var w = window.open(url, "_blank", "noopener");
     if (!w) location.href = url;   // popup blocked: navigate instead
   });
+  $("#productBody").addEventListener("scroll", function () { pDlg.classList.toggle("scrolled", this.scrollTop > 40); }, { passive: true });   // dark fade behind the close button once content scrolls under it
   pDlg.addEventListener("cancel", clearFx);   // Esc
   pDlg.addEventListener("close", function () { clearFx(); if (lastFocus && lastFocus.focus) lastFocus.focus(); });
 
