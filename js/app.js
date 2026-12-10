@@ -240,7 +240,9 @@
     if (!pDlg.open) pDlg.showModal();
     $("#productBody").scrollTop = 0;
     pdCur = p; revealDialog(p, 0);
+    document.dispatchEvent(new CustomEvent("munum:product", { detail: { id: p.id } }));
   }
+  window.munumOpenProduct = openProduct;
 
   /* ---------------- cart drawer ---------------- */
   var cDlg = $("#cartDialog");
@@ -711,6 +713,10 @@
     oForm.hidden = false; $("#orderDone").hidden = true; orderError("");
     oDlg.showModal();
     if (window.munumTrack) window.munumTrack("checkout_start");
+    catalogue().then(function (cat) {   // lets the extras hide the address for digital-only carts
+      var items; try { items = cartToItems(cat); } catch (e) { items = []; }
+      document.dispatchEvent(new CustomEvent("munum:order-open", { detail: { cat: cat, items: items } }));
+    }).catch(function () {});
   }
   // Turn the cart into [{sku, qty}] using the shop's own catalogue, so prices and stock are the shop's, not the browser's.
   function cartToItems(cat) {
@@ -744,10 +750,10 @@
     e.preventDefault();
     if (oBusy) return;
     var f = oForm.elements, bad = false;
-    ["name", "phone", "city", "address"].forEach(function (n) {
+    ["name", "phone"].forEach(function (n) {
       var empty = !f[n].value.trim(); f[n].setAttribute("aria-invalid", empty); if (empty) bad = true;
     });
-    if (bad) { orderError("Please fill in your name, phone, city and address."); return; }
+    if (bad) { orderError("Please fill in your name and phone."); return; }
     orderError(""); oBusy = true;
     var btn = $("#orderSubmit"); btn.disabled = true; btn.textContent = "Placing order…";
     function done() { oBusy = false; btn.disabled = false; btn.textContent = "Place order"; }
@@ -756,13 +762,19 @@
       .then(function (cat) {
         var items = cartToItems(cat);
         if (!items.length) throw new Error(L.cartEmpty);
+        var ex = window.munumOrderExtras ? window.munumOrderExtras(items, cat) : {};   // delivery choice, codes, digital-only
+        var needAddress = !ex.noAddress;
+        ["city", "address"].forEach(function (n) { f[n].setAttribute("aria-invalid", needAddress && !f[n].value.trim()); });
+        if (needAddress && (!f.city.value.trim() || !f.address.value.trim())) throw new Error("Please fill in your city and address.");
+        var body = {
+          customer: { name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim() || null },
+          items: items, payment_method: "cod", note: f.note.value.trim() || null
+        };
+        if (needAddress) body.address = { line1: f.address.value.trim(), city: f.city.value.trim() };
+        Object.keys(ex.fields || {}).forEach(function (k) { body[k] = ex.fields[k]; });
         return fetch(API + "/api/checkout", {
           method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            customer: { name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim() || null },
-            address: { line1: f.address.value.trim(), city: f.city.value.trim() },
-            items: items, payment_method: "cod", note: f.note.value.trim() || null
-          })
+          body: JSON.stringify(body)
         });
       })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, body: b }; }); })
@@ -771,7 +783,11 @@
         if (!res.ok) { orderError(firstError(res.body)); return; }
         cart = {}; saveCart(); renderCart(); updateCount();
         oForm.hidden = true; oForm.reset(); $("#orderDone").hidden = false;
-        $("#orderDoneMsg").textContent = "Your order " + res.body.order + " is placed. Total " + money(res.body.total) + " (cash on delivery). We will contact you to confirm.";
+        var b = res.body, owed = b.toPay != null ? b.toPay : b.total;
+        $("#orderDoneMsg").textContent = "Your order " + b.order + " is placed. Total " + money(b.total) +
+          (b.paidWithGiftCard ? ", " + money(b.paidWithGiftCard) + " paid by gift card" : "") +
+          (owed > 0 ? ". " + money(owed) + " to pay on delivery or pickup" : ". Nothing more to pay") + ". We will contact you to confirm.";
+        document.dispatchEvent(new CustomEvent("munum:order-placed", { detail: b }));
       })
       .catch(function (err) {
         done();
