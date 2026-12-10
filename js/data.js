@@ -25,6 +25,15 @@
     });
   }
 
+  // The admin stores uploaded pictures as "/assets/uploads/x.png" (leading slash). This site is served
+  // from a sub-path, so make every such path relative to the page.
+  function relPaths(v) {
+    if (typeof v === "string") return /^\/assets\//.test(v) ? v.slice(1) : v;
+    if (Array.isArray(v)) return v.map(relPaths);
+    if (v && typeof v === "object") { Object.keys(v).forEach(function (k) { v[k] = relPaths(v[k]); }); }
+    return v;
+  }
+
   function fail(err) {
     if (window.console) console.error("Content failed to load:", err);
     var box = document.createElement("p");
@@ -34,6 +43,7 @@
   }
 
   Promise.all(FILES.map(get)).then(function (d) {
+    d = relPaths(d);
     var settings = d[0], site = d[1];
     window.BRAND = Object.assign({ storageKey: "munum.cart.v1" }, settings);
     window.SITE = site;
