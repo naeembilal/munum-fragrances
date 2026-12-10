@@ -174,7 +174,7 @@
         <a href="#" data-soon aria-label="WhatsApp"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 20l1.2-4A8 8 0 118 19z"/><path d="M9 9c0 3 3 6 6 6l1-1.5-2-1-1 .7c-.8-.4-1.6-1.2-2-2l.7-1-1-2z"/></svg></a>
       </div>
     </div>
-    <nav aria-label="Footer navigation">
+    <nav aria-label="Footer navigation" id="footExplore">
       <h3 data-c="footer.exploreTitle">Explore</h3>
       <a href="#collection">Collection</a>
       <a href="#story">The House</a>
@@ -205,16 +205,16 @@
 <!-- ============ CART DRAWER ============ -->
 <dialog id="cartDialog" class="drawer" aria-labelledby="cartTitle">
   <div class="drawer-head">
-    <h2 id="cartTitle">Your cart</h2>
+    <h2 id="cartTitle" data-c="ui.cartTitle">Your cart</h2>
     <button class="close" type="button" data-close aria-label="Close cart">&times;</button>
   </div>
   <p class="cart-error" id="cartError" role="alert" hidden></p>
   <div class="drawer-body" id="cartItems"></div>
   <div class="drawer-foot">
-    <div class="subtotal"><span>Subtotal</span><b id="cartSubtotal">PKR 0</b></div>
-    <p class="fine" id="cartPriceNote" hidden>Includes placeholder prices.</p>
-    <button class="btn btn-gold block" type="button" id="checkoutBtn">Order on WhatsApp</button>
-    <button class="link" type="button" id="clearCart">Clear cart</button>
+    <div class="subtotal"><span data-c="ui.subtotal">Subtotal</span><b id="cartSubtotal">PKR 0</b></div>
+    <p class="fine" id="cartPriceNote" data-c="ui.placeholderPrices" hidden>Includes placeholder prices.</p>
+    <button class="btn btn-gold block" type="button" id="checkoutBtn" data-c="ui.checkout">Order on WhatsApp</button>
+    <button class="link" type="button" id="clearCart" data-c="ui.clearCart">Clear cart</button>
   </div>
 </dialog>
 

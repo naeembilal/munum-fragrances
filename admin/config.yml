@@ -156,6 +156,8 @@ collections:
                   - { label: Title, name: v, widget: string }
                   - { label: Small note, name: note, widget: string }
               - { label: Round stamp text, name: stamp, widget: text }
+              - { label: Picture 1 (back plate), name: image1, widget: image }
+              - { label: Picture 2 (front plate), name: image2, widget: image }
               - { label: "Note under the story (empty = hidden)", name: note, widget: string, required: false }
           - label: Discover section
             name: discover
@@ -189,6 +191,61 @@ collections:
               - { label: Small title, name: eyebrow, widget: string }
               - { label: Heading, name: title, widget: text }
               - { label: Intro, name: sub, widget: text }
+          - label: Button and message wording
+            name: ui
+            widget: object
+            collapsed: true
+            fields:
+              - { label: "Shop buttons and labels: Add to cart button", name: addToCart, widget: string }
+              - { label: "Shop buttons and labels: 'Add another' button (count follows)", name: addAnother, widget: string }
+              - { label: "Shop buttons and labels: Limit reached button", name: limit, widget: string }
+              - { label: "Shop buttons and labels: Not-for-sale label", name: comingSoon, widget: string }
+              - { label: "Shop buttons and labels: Small 'Soon' tag on a size", name: soon, widget: string }
+              - { label: "Shop buttons and labels: View notes link", name: viewNotes, widget: string }
+              - { label: "Shop buttons and labels: 'View' (reel button, name follows)", name: view, widget: string }
+              - { label: "Shop buttons and labels: Spritz button", name: spritz, widget: string }
+              - { label: "Shop buttons and labels: Remove button in cart", name: remove, widget: string }
+              - { label: "Shop buttons and labels: Button after adding", name: addedBtn, widget: string }
+              - { label: "Shop buttons and labels: Toast after adding (name comes first)", name: added, widget: string }
+              - { label: "Fragrance details: Top notes", name: top, widget: string }
+              - { label: "Fragrance details: Heart notes", name: heart, widget: string }
+              - { label: "Fragrance details: Base notes", name: base, widget: string }
+              - { label: "Fragrance details: Family", name: family, widget: string }
+              - { label: "Fragrance details: Occasions", name: occasions, widget: string }
+              - { label: "Fragrance details: Mood", name: mood, widget: string }
+              - { label: "Fragrance details: Scent profile heading", name: scentProfile, widget: string }
+              - { label: "Fragrance details: Fragrance notes heading", name: notes, widget: string }
+              - { label: "Fragrance details: Gallery heading", name: gallery, widget: string }
+              - { label: "Fragrance details: Fragrance sheet heading", name: sheet, widget: string }
+              - { label: "Fragrance details: Wearing occasions heading", name: wearing, widget: string }
+              - { label: "Fragrance details: Ingredients heading", name: ingredients, widget: string }
+              - { label: "Fragrance details: Caution heading", name: caution, widget: string }
+              - { label: "Fragrance details: Size heading", name: size, widget: string }
+              - { label: "Cart and messages: Cart title", name: cartTitle, widget: string }
+              - { label: "Cart and messages: Subtotal label", name: subtotal, widget: string }
+              - { label: "Cart and messages: Clear cart button", name: clearCart, widget: string }
+              - { label: "Cart and messages: Placeholder-price note", name: placeholderPrices, widget: string }
+              - { label: "Cart and messages: Order button", name: checkout, widget: string }
+              - { label: "Cart and messages: Empty cart message", name: cartEmpty, widget: string }
+              - { label: "Cart and messages: Subscribe button", name: subscribe, widget: string }
+              - { label: "Cart and messages: Subscribing... text", name: subscribing, widget: string }
+              - { label: "Cart and messages: Message for pages not ready yet", name: pageSoon, widget: string }
+              - { label: "Cart and messages: Cart cannot be saved message", name: cartNoSave, widget: string }
+              - { label: "Cart and messages: Item unavailable message", name: unavailable, widget: string }
+              - { label: "Cart and messages: WhatsApp not set up message", name: waNotSet, widget: string }
+              - { label: "WhatsApp order message: Opening line ({name} = brand name)", name: waIntro, widget: string }
+              - { label: "WhatsApp order message: Subtotal word", name: waSubtotal, widget: string }
+              - { label: "WhatsApp order message: Text when prices are placeholders", name: waPending, widget: string }
+              - { label: "WhatsApp order message: Lines customer fills in", name: waFooter, widget: text }
+          - label: Search engines and sharing
+            name: seo
+            widget: object
+            collapsed: true
+            fields:
+              - { label: Page title, name: title, widget: string }
+              - { label: Description, name: description, widget: text }
+              - { label: "Share title (empty = page title)", name: ogTitle, widget: string, required: false }
+              - { label: "Share description (empty = description)", name: ogDescription, widget: text, required: false }
           - label: Footer
             name: footer
             widget: object
@@ -206,6 +263,14 @@ collections:
                 fields:
                   - { label: "Network", name: label, widget: select, options: [Instagram, Facebook, TikTok] }
                   - { label: Full link (https://...), name: url, widget: string, required: false }
+              - label: Explore links (use #collection, #story, #discover, #reviews or a full link)
+                name: explore
+                widget: list
+                label_singular: Link
+                summary: "{{fields.label}}"
+                fields:
+                  - { label: Text, name: label, widget: string }
+                  - { label: Link, name: url, widget: string }
               - label: Customer care links (empty link = "coming soon")
                 name: care
                 widget: list

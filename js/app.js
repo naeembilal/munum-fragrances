@@ -5,6 +5,7 @@
   document.documentElement.classList.add("js");
 
   var B = window.BRAND, P = window.PRODUCTS, F = window.FAMILIES, PH = window.PLACEHOLDER_CONTENT;
+  var L = Object.assign({"addToCart": "Add to cart", "addAnother": "Add another", "limit": "Limit reached", "comingSoon": "Coming soon", "soon": "Soon", "viewNotes": "View notes", "view": "View", "spritz": "Spritz", "remove": "Remove", "added": "added to your cart.", "addedBtn": "Added ✓", "top": "Top", "heart": "Heart", "base": "Base", "family": "Family", "occasions": "Occasions", "mood": "Mood", "scentProfile": "Scent profile", "notes": "Fragrance notes", "gallery": "Gallery", "sheet": "Fragrance sheet", "wearing": "Wearing occasions", "ingredients": "Ingredients", "caution": "Caution", "size": "Size", "cartTitle": "Your cart", "subtotal": "Subtotal", "clearCart": "Clear cart", "placeholderPrices": "Includes placeholder prices.", "checkout": "Order on WhatsApp", "cartEmpty": "Your cart is empty.", "subscribe": "Subscribe", "subscribing": "Subscribing…", "pageSoon": "This page is coming soon.", "cartNoSave": "Cart can't be saved on this device. It will reset when you leave.", "unavailable": "Sorry, that fragrance or size isn't available.", "waNotSet": "WhatsApp ordering isn't set up yet.", "waIntro": "Hello {name}, I'd like to order:", "waSubtotal": "Subtotal", "waPending": "(prices to be confirmed)", "waFooter": "Name:\nDelivery address:\nCity:"}, (window.SITE && window.SITE.ui) || {});
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var byId = {}; P.forEach(function (p) { byId[p.id] = p; });
@@ -91,7 +92,7 @@
   function saveCart() {
     try { localStorage.setItem(B.storageKey, JSON.stringify(cart)); }
     catch (e) {
-      if (storageOK) { storageOK = false; toast("Cart can't be saved on this device. It will reset when you leave.", true); }
+      if (storageOK) { storageOK = false; toast(L.cartNoSave, true); }
     }
   }
   function count() { return Object.keys(cart).reduce(function (n, id) { return n + cart[id]; }, 0); }
@@ -103,7 +104,7 @@
 
   function add(key, qty) {
     var it = parseKey(key);
-    if (!it) { toast("Sorry, that fragrance or size isn't available.", true); return false; }
+    if (!it) { toast(L.unavailable, true); return false; }
     key = it.key; qty = qty || 1;
     var next = (cart[key] || 0) + qty;
     if (next > B.maxQtyPerItem) {
@@ -130,7 +131,7 @@
   /* ---------------- product cards ---------------- */
   function priceInner(p) {
     var s = curSize(p);
-    return orderable(s) ? money(s.price) + (s.priceIsPlaceholder ? "<small>Placeholder price*</small>" : "") : "Coming soon";
+    return orderable(s) ? money(s.price) + (s.priceIsPlaceholder ? "<small>Placeholder price*</small>" : "") : L.comingSoon;
   }
   function priceHTML(p) { return '<span class="price" data-price-for="' + p.id + '">' + priceInner(p) + "</span>"; }
   function sizeChips(p) {
@@ -138,16 +139,16 @@
     return '<div class="sizes" role="group" aria-label="Size for ' + esc(p.name) + '">' + p.sizes.map(function (s) {
       var ok = orderable(s);
       return '<button class="chip" type="button" data-size="' + p.id + '" data-ml="' + s.ml + '" aria-pressed="' + (s.ml === cur) + '"' + (ok ? "" : " disabled") + ">" +
-        s.ml + " ml" + (ok ? "" : "<small>Soon</small>") + "</button>";
+        s.ml + " ml" + (ok ? "" : "<small>" + esc(L.soon) + "</small>") + "</button>";
     }).join("") + "</div>";
   }
   function syncAddBtn(btn) {
     if (btn.classList.contains("done")) return;
     var p = byId[btn.dataset.id], s = curSize(p);
-    if (!orderable(s)) { btn.disabled = true; btn.textContent = "Coming soon"; return; }
+    if (!orderable(s)) { btn.disabled = true; btn.textContent = L.comingSoon; return; }
     btn.disabled = false;
     var n = cart[lineKey(p.id, s.ml)] || 0;
-    btn.textContent = n >= B.maxQtyPerItem ? "Limit reached (" + n + ")" : n ? "Add another (" + n + ")" : "Add to cart";
+    btn.textContent = n >= B.maxQtyPerItem ? L.limit + " (" + n + ")" : n ? L.addAnother + " (" + n + ")" : L.addToCart;
   }
   function pickSize(id, ml) {
     var p = byId[id]; if (!p) return;
@@ -171,7 +172,7 @@
       slides.forEach(function (s, k) { s.classList.toggle("on", k === cur); });
       dots.forEach(function (d, k) { d.setAttribute("aria-current", String(k === cur)); });
       $("#reelName").textContent = P2[cur].name; $("#reelFam").textContent = P2[cur].family;
-      if (more) { more.dataset.open = P2[cur].id; more.textContent = "View " + P2[cur].name; }
+      if (more) { more.dataset.open = P2[cur].id; more.textContent = L.view + " " + P2[cur].name; }
     }
     function run(on) { clearInterval(timer); timer = null; if (on && !still) timer = setInterval(function () { show(cur + 1); }, 5200); }
     dots.forEach(function (d, k) { d.addEventListener("click", function () { show(k); run(true); }); });
@@ -194,9 +195,9 @@
           '<p class="family">' + esc(p.family) + " &middot; " + esc(p.type) + '</p>' +
           '<p class="tag">' + esc(p.tagline) + '</p>' +
           sizeChips(p) +
-          '<button class="link-more" type="button" data-open="' + p.id + '">View notes</button>' +
+          '<button class="link-more" type="button" data-open="' + p.id + '">' + esc(L.viewNotes) + '</button>' +
           '<div class="card-foot">' + priceHTML(p) +
-            '<button class="btn add" type="button" data-id="' + p.id + '">Add to cart</button></div>' +
+            '<button class="btn add" type="button" data-id="' + p.id + '">' + esc(L.addToCart) + '</button></div>' +
         '</div></article>';
     }).join("");
     $("#priceNote").hidden = !P.some(function (p) { return p.priceIsPlaceholder; });
@@ -207,7 +208,7 @@
   function openProduct(id) {
     var p = byId[id]; if (!p) return;
     lastFocus = document.activeElement; pDlg.classList.remove("scrolled");
-    var rows = [["Top", p.notes.top], ["Heart", p.notes.heart], ["Base", p.notes.base]];
+    var rows = [[L.top, p.notes.top], [L.heart, p.notes.heart], [L.base, p.notes.base]];
     $("#productBody").innerHTML =
       '<div class="pd" style="' + grad(p) + (p.gallery ? ";--ls:url(../" + p.gallery[0] + ")" : "") + '">' +
         '<div class="pd-media">' + (p.video
@@ -218,21 +219,21 @@
           '<p class="pd-type">' + esc(p.type) + " &middot; " + esc(p.audience) + '</p>' +
           '<h2 id="pdName">' + esc(p.name) + '</h2>' +
           '<p class="pd-family">' + esc(p.family) + '</p>' +
-          '<h4>Scent profile</h4><p class="profile">' + esc(p.scentProfile) + '</p>' +
-          '<h4>Fragrance notes</h4><dl class="pyramid">' + rows.map(function (r) {
+          '<h4>' + esc(L.scentProfile) + '</h4><p class="profile">' + esc(p.scentProfile) + '</p>' +
+          '<h4>' + esc(L.notes) + '</h4><dl class="pyramid">' + rows.map(function (r) {
             return "<div><dt>" + r[0] + "</dt><dd>" + r[1].map(esc).join(", ") + "</dd></div>";
           }).join("") + '</dl>' +
-          (p.gallery ? '<h4>Gallery</h4><div class="gal" tabindex="0" aria-label="' + esc(p.name) + ' photo gallery">' + p.gallery.map(function (g, gi) {
+          (p.gallery ? '<h4>' + esc(L.gallery) + '</h4><div class="gal" tabindex="0" aria-label="' + esc(p.name) + ' photo gallery">' + p.gallery.map(function (g, gi) {
             return '<img src="' + esc(g) + '" alt="' + esc(p.name) + (gi === 0 ? " in its setting" : gi === 1 ? " bottle and box together" : " bottle on stone") + '" loading="lazy">';
           }).join("") + '</div>' : '') +
-          (p.sheet ? '<h4>Fragrance sheet</h4><figure class="sheet"><img src="' + esc(p.sheet) + '" alt="' + esc(p.name) + ' fragrance sheet: main accords and fragrance pyramid" width="864" height="1152" loading="lazy"></figure>' : '') +
-          '<h4>Wearing occasions</h4><ul class="occ">' + p.occasions.map(function (o) { return "<li>" + esc(o) + "</li>"; }).join("") + '</ul>' +
+          (p.sheet ? '<h4>' + esc(L.sheet) + '</h4><figure class="sheet"><img src="' + esc(p.sheet) + '" alt="' + esc(p.name) + ' fragrance sheet: main accords and fragrance pyramid" width="864" height="1152" loading="lazy"></figure>' : '') +
+          '<h4>' + esc(L.wearing) + '</h4><ul class="occ">' + p.occasions.map(function (o) { return "<li>" + esc(o) + "</li>"; }).join("") + '</ul>' +
           '<p class="profile pd-tagline">' + esc(p.tagline) + '</p>' +
-          '<h4>Ingredients</h4><p class="ingr">' + esc(p.ingredients) + '</p>' +
-          '<div class="caution"><b>Caution</b><p>' + B.caution.map(esc).join(" ") + '</p></div>' +
-          '<h4>Size</h4>' + sizeChips(p) +
-          '<div class="pd-buy">' + priceHTML(p) + '<button class="btn btn-line" type="button" data-fx-replay>Spritz</button>' +
-            '<button class="btn btn-ink add" type="button" data-id="' + p.id + '">Add to cart</button></div>' +
+          '<h4>' + esc(L.ingredients) + '</h4><p class="ingr">' + esc(p.ingredients) + '</p>' +
+          '<div class="caution"><b>' + esc(L.caution) + '</b><p>' + B.caution.map(esc).join(" ") + '</p></div>' +
+          '<h4>' + esc(L.size) + '</h4>' + sizeChips(p) +
+          '<div class="pd-buy">' + priceHTML(p) + '<button class="btn btn-line" type="button" data-fx-replay>' + esc(L.spritz) + '</button>' +
+            '<button class="btn btn-ink add" type="button" data-id="' + p.id + '">' + esc(L.addToCart) + '</button></div>' +
         '</div></div>';
     $$(".add", pDlg).forEach(syncAddBtn);
     if (!pDlg.open) pDlg.showModal();
@@ -257,7 +258,7 @@
             '<div class="qty"><button type="button" data-dec="' + id + '" aria-label="Decrease quantity of ' + nm + '">&minus;</button>' +
             '<span aria-live="polite">' + q + '</span>' +
             '<button type="button" data-inc="' + id + '" aria-label="Increase quantity of ' + nm + '">+</button></div></div>' +
-          '<div class="line-end">' + money(line) + '<button class="rm" type="button" data-rm="' + id + '" aria-label="Remove ' + nm + ' from cart">Remove</button></div></div>';
+          '<div class="line-end">' + money(line) + '<button class="rm" type="button" data-rm="' + id + '" aria-label="Remove ' + nm + ' from cart">' + esc(L.remove) + '</button></div></div>';
       }).join("");
     }
     $("#cartSubtotal").textContent = money(sub);
@@ -341,7 +342,7 @@
       var v = input.value.trim();
       if (!v) { say("Please enter your email address.", "err"); input.focus(); return; }
       if (!re.test(v)) { say("That email doesn't look right. Check it and try again.", "err"); input.focus(); return; }
-      btn.disabled = true; btn.textContent = "Subscribing…"; say("");
+      btn.disabled = true; btn.textContent = L.subscribing; say("");
       var req = B.newsletterEndpoint
         ? fetch(B.newsletterEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: v }) })
             .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); })
@@ -350,7 +351,7 @@
         say("Thank you. You're on the list.", "ok"); form.reset();
       }).catch(function () {
         say("We couldn't subscribe you just now. Please try again in a moment.", "err");
-      }).then(function () { btn.disabled = false; btn.textContent = "Subscribe"; });
+      }).then(function () { btn.disabled = false; btn.textContent = L.subscribe; });
     });
   }
 
@@ -400,8 +401,8 @@
       sizeChips(p) +
       '<div class="cf-buy">' + priceHTML(p) +
         '<button class="btn btn-gold add" type="button" data-id="' + p.id + '">Add to cart</button>' +
-        '<button class="btn btn-ghost" type="button" data-open="' + p.id + '">View notes</button>' +
-        '<button class="btn btn-ghost spritz-btn" type="button" data-spritz>Spritz</button>' +
+        '<button class="btn btn-ghost" type="button" data-open="' + p.id + '">' + esc(L.viewNotes) + '</button>' +
+        '<button class="btn btn-ghost spritz-btn" type="button" data-spritz>' + esc(L.spritz) + '</button>' +
       '</div>';
     $$(".add", panelEl).forEach(syncAddBtn);
     statusEl.textContent = p.name + ", " + p.audience + ". " + (cf.i + 1) + " of " + cf.n + ".";
@@ -459,7 +460,7 @@
       var sr = stageEl.getBoundingClientRect();
       pos = FX_POS.heroSmall.map(function (a) { return [a[0], (sr.top + sr.height * a[1]) / window.innerHeight * 100]; });
     }
-    var items = [["Top", n.top], ["Heart", n.heart], ["Base", n.base], ["Family", [p.family]], ["Occasions", p.occasions], ["Mood", [p.audience + " · " + p.mood]]];
+    var items = [[L.top, n.top], [L.heart, n.heart], [L.base, n.base], [L.family, [p.family]], [L.occasions, p.occasions], [L.mood, [p.audience + " · " + p.mood]]];
     var html = "", k;
     for (k = 0; k < pos.length; k++) {
       var list = (items[k][1] || []).slice(0, k < 3 && w > 600 ? 3 : 2).map(esc).join(" · ");
@@ -678,8 +679,8 @@
     if ((t = e.target.closest(".add"))) {
       var ap = byId[t.dataset.id], ok = add(lineKey(ap.id, curSize(ap).ml), 1);
       if (ok) {
-        t.classList.add("done"); t.textContent = "Added ✓";
-        toast(ap.name + " added to your cart.");
+        t.classList.add("done"); t.textContent = L.addedBtn;
+        toast(ap.name + " " + L.added);
         setTimeout(function () { t.classList.remove("done"); syncAddBtn(t); }, 1500);
       }
       return;
@@ -693,22 +694,22 @@
     if ((t = e.target.closest("[data-rm]"))) { remove(t.dataset.rm); return; }
     if (e.target.closest("[data-close]")) { clearFx(); e.target.closest("dialog").close(); return; }
     if (e.target.tagName === "DIALOG") { clearFx(); e.target.close(); return; }   // backdrop click
-    if (e.target.closest("[data-soon]")) { e.preventDefault(); toast("This page is coming soon."); }
+    if (e.target.closest("[data-soon]")) { e.preventDefault(); toast(L.pageSoon); }
   });
   cartBtn.addEventListener("click", openCart);
   $("#clearCart").addEventListener("click", function () { cart = {}; saveCart(); renderCart(); updateCount(); });
   $("#checkoutBtn").addEventListener("click", function () {
-    if (!count()) { cartError("Your cart is empty."); return; }
+    if (!count()) { cartError(L.cartEmpty); return; }
     var num = String(B.whatsappNumber || "").replace(/\D/g, "");
-    if (!num) { toast("WhatsApp ordering isn't set up yet. Add the number in js/data.js.", true); return; }
+    if (!num) { toast(L.waNotSet, true); return; }
     var sub = 0, ph = false;
     var lines = Object.keys(cart).map(parseKey).filter(Boolean).map(function (it) {
       var q = cart[it.key]; sub += it.s.price * q; if (it.s.priceIsPlaceholder) ph = true;
       return "• " + it.p.name + " (" + it.s.label + ") × " + q + " — " + money(it.s.price * q);
     });
-    var msg = "Hello " + B.name + ", I'd like to order:\n" + lines.join("\n") +
-      "\n\nSubtotal: " + money(sub) + (ph ? " (prices to be confirmed)" : "") +
-      "\n\nName:\nDelivery address:\nCity:";
+    var msg = L.waIntro.replace("{name}", B.name) + "\n" + lines.join("\n") +
+      "\n\n" + L.waSubtotal + ": " + money(sub) + (ph ? " " + L.waPending : "") +
+      "\n\n" + L.waFooter;
     var url = "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
     var w = window.open(url, "_blank", "noopener");
     if (!w) location.href = url;   // popup blocked: navigate instead
@@ -792,6 +793,19 @@
       var a = $('.social a[aria-label="' + x.label + '"]');
       if (a && x.url) { a.href = x.url; a.target = "_blank"; a.rel = "noopener"; a.removeAttribute("data-soon"); }
     });
+    $$(".brand-text").forEach(function (bt) {
+      if (B.wordmark) bt.querySelector("b").textContent = B.wordmark;
+      if (B.wordmarkSub) bt.querySelector("small").textContent = B.wordmarkSub;
+    });
+    var st = SITE.story || {};
+    if (st.image1) $(".plate.p1 img").src = st.image1;
+    if (st.image2) $(".plate.p2 img").src = st.image2;
+    var ex = $("#footExplore");
+    if (ex && f.explore) {
+      ex.innerHTML = "<h3>" + rich(f.exploreTitle || "Explore") + "</h3>" + f.explore.map(function (x) {
+        return '<a href="' + esc(x.url || "#") + '">' + esc(x.label) + "</a>";
+      }).join("");
+    }
     var care = $("#footCare");
     if (care && f.care) {
       care.innerHTML = '<h3>' + rich(f.careTitle || "Customer Care") + "</h3>" + f.care.map(function (x) {

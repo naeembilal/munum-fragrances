@@ -45,6 +45,13 @@
       reviewsNote: (site.reviews && site.reviews.note) || "",
       shipping: settings.shipping || ""
     };
+    var seo = site.seo || {};
+    if (seo.title) document.title = seo.title;
+    [["meta[name=description]", seo.description], ["meta[property='og:title']", seo.ogTitle || seo.title],
+     ["meta[property='og:description']", seo.ogDescription || seo.description]].forEach(function (m) {
+      var el = document.querySelector(m[0]);
+      if (el && m[1]) el.setAttribute("content", m[1]);
+    });
     var s = document.createElement("script");
     s.src = "js/app.js";
     document.body.appendChild(s);
