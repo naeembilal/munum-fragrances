@@ -343,8 +343,10 @@
       if (!v) { say("Please enter your email address.", "err"); input.focus(); return; }
       if (!re.test(v)) { say("That email doesn't look right. Check it and try again.", "err"); input.focus(); return; }
       btn.disabled = true; btn.textContent = L.subscribing; say("");
-      var req = B.newsletterEndpoint
-        ? fetch(B.newsletterEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: v }) })
+      // The shop admin takes sign-ups when it is connected; otherwise the old endpoint (or demo mode).
+      var ep = B.orderApiUrl ? String(B.orderApiUrl).replace(/\/+$/, "") + "/api/subscribe" : B.newsletterEndpoint;
+      var req = ep
+        ? fetch(ep, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ email: v, source: "website", website: form.elements.website ? form.elements.website.value : "" }) })
             .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); })
         : new Promise(function (res) { setTimeout(res, 600); });   // demo: no backend
       req.then(function () {
@@ -724,6 +726,18 @@
     if (body && body.errors) { var k = Object.keys(body.errors)[0]; if (k) return body.errors[k][0]; }
     return (body && body.message) || "Sorry, we could not place your order. Please try again.";
   }
+  // Remember the cart once an email or phone is typed, so the shop can send one reminder if the order is not finished.
+  var catPromise;
+  function catalogue() { return catPromise || (catPromise = fetch(API + "/api/catalogue", { headers: { Accept: "application/json" } }).then(function (r) { if (!r.ok) throw new Error("catalogue"); return r.json(); })); }
+  function captureCart() {
+    var f = oForm.elements, email = f.email.value.trim(), phone = f.phone.value.trim();
+    if (!count() || !(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || phone.length >= 7)) return;
+    catalogue().then(function (cat) {
+      return fetch(API + "/api/cart", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ email: email || null, phone: phone || null, name: f.name.value.trim() || null, items: cartToItems(cat) }) });
+    }).catch(function () {});   // never bother the customer about this
+  }
+  if (API) { oForm.elements.email.addEventListener("change", captureCart); oForm.elements.phone.addEventListener("change", captureCart); }
   oForm.addEventListener("submit", function (e) {
     e.preventDefault();
     if (oBusy) return;

@@ -1,0 +1,131 @@
+/* Munum Fragrances: shop-admin features (menus, banners, redirects, theme, contact form).
+   Runs only when settings.orderApiUrl points at the shop admin. Every call fails quietly:
+   if the admin is down, the site simply looks as it does without it. */
+(function () {
+  "use strict";
+  var B = window.BRAND || {};
+  var API = String(B.orderApiUrl || "").replace(/\/+$/, "");
+  if (!API) return;
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  function get(path) {
+    return fetch(API + path, { headers: { Accept: "application/json" } }).then(function (r) { if (!r.ok) throw new Error(path + " " + r.status); return r.json(); });
+  }
+  // Only links that cannot run script. Anything else (javascript:, data:) is dropped.
+  function safeUrl(u) { return /^(https?:\/\/|\/|#|mailto:|tel:)/i.test(String(u || "")) ? String(u) : null; }
+  function link(label, url) {
+    var u = safeUrl(url); if (!u) return null;
+    var a = document.createElement("a"); a.href = u; a.textContent = label;
+    if (/^https?:/i.test(u) && u.indexOf(location.origin) !== 0) { a.target = "_blank"; a.rel = "noopener"; }
+    return a;
+  }
+  function hexOk(c) { return /^#[0-9a-f]{3,8}$/i.test(String(c || "")); }
+
+  /* ---- redirects: send visitors from an old address to the new one ---- */
+  get("/api/redirects").then(function (list) {
+    var base = location.pathname.replace(/[^\/]*$/, "");               // folder the site is served from
+    var here = [location.pathname, "/" + location.pathname.slice(base.length), location.hash ? "/" + location.hash : null];
+    for (var i = 0; i < list.length; i++) {
+      if (here.indexOf(list[i].from_path) < 0) continue;
+      var to = safeUrl(list[i].to_url); if (!to) return;
+      try { navigator.sendBeacon(API + "/api/redirects/hit?from_path=" + encodeURIComponent(list[i].from_path)); } catch (e) {}   // no body or JSON header, so no CORS preflight to be cancelled by the redirect
+      location.replace(to); return;
+    }
+  }).catch(function () {});
+
+  /* ---- theme: colours from Settings > Branding ---- */
+  get("/api/config").then(function (c) {
+    var t = c.theme || {}, root = document.documentElement.style;
+    if (hexOk(t.accent)) root.setProperty("--gold", t.accent);
+    if (hexOk(t.primary)) root.setProperty("--ink", t.primary);
+  }).catch(function () {});
+
+  /* ---- menus ---- */
+  get("/api/navigation").then(function (n) {
+    var nav = $("#nav");
+    if (nav && n.header && n.header.length) {
+      var made = n.header.map(function (i) { return link(i.label, i.url); }).filter(Boolean);
+      if (made.length) { nav.textContent = ""; made.forEach(function (a) { nav.appendChild(a); }); }
+    }
+    var care = $("#footCare");
+    if (care && n.footer && n.footer.length) {
+      var h = $("h3", care);
+      var madeF = n.footer.map(function (i) { return link(i.label, i.url); }).filter(Boolean);
+      if (madeF.length) { care.textContent = ""; if (h) care.appendChild(h); madeF.forEach(function (a) { care.appendChild(a); }); }
+    }
+    addContactLink();
+  }).catch(addContactLink);
+
+  /* ---- banners ---- */
+  get("/api/banners").then(function (list) {
+    var strip = list.filter(function (b) { return b.position === "strip"; })[0];
+    if (strip) {
+      var bar = document.createElement("div"); bar.className = "shop-strip"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Announcement");
+      var a = strip.link && link(strip.title, strip.link);
+      if (a) bar.appendChild(a); else bar.textContent = strip.title;
+      document.body.insertBefore(bar, document.body.firstChild); document.documentElement.classList.add("has-strip");
+    }
+    var blocks = list.filter(function (b) { return b.position !== "strip"; });
+    var before = $("#collection");
+    if (blocks.length && before) {
+      var sec = document.createElement("section"); sec.className = "shop-banners"; sec.setAttribute("aria-label", "Offers");
+      blocks.forEach(function (b) {
+        var card = document.createElement("div"); card.className = "shop-banner";
+        if (b.image && safeUrl(b.image)) { var im = document.createElement("img"); im.src = b.image; im.alt = ""; im.loading = "lazy"; card.appendChild(im); }
+        var box = document.createElement("div");
+        var h = document.createElement("h2"); h.textContent = b.title; box.appendChild(h);
+        if (b.subtitle) { var p = document.createElement("p"); p.textContent = b.subtitle; box.appendChild(p); }
+        var l = b.link && link("Shop now", b.link); if (l) { l.className = "btn btn-gold"; box.appendChild(l); }
+        card.appendChild(box); sec.appendChild(card);
+      });
+      before.parentNode.insertBefore(sec, before);
+    }
+  }).catch(function () {});
+
+  /* ---- contact form ---- */
+  var dlg;
+  function buildContact() {
+    dlg = document.createElement("dialog"); dlg.className = "drawer order"; dlg.setAttribute("aria-labelledby", "contactTitle");
+    dlg.innerHTML =
+      '<div class="drawer-head"><h2 id="contactTitle">Contact us</h2><button class="close" type="button" data-close aria-label="Close">&times;</button></div>' +
+      '<form class="drawer-body order-form" novalidate>' +
+        '<p class="cart-error" role="alert" hidden></p>' +
+        '<label>Your name<input name="name" autocomplete="name" required maxlength="120"></label>' +
+        '<label>Email<input name="email" type="email" autocomplete="email" required maxlength="190"></label>' +
+        '<label>Phone (optional)<input name="phone" type="tel" autocomplete="tel" maxlength="30"></label>' +
+        '<label>Subject (optional)<input name="subject" maxlength="160"></label>' +
+        '<label>Message<textarea name="message" rows="5" required maxlength="3000"></textarea></label>' +
+        '<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">' +
+        '<button class="btn btn-gold block" type="submit">Send message</button></form>' +
+      '<div class="drawer-body order-done" hidden><h3>Thank you</h3><p>We have your message and will reply by email.</p><button class="btn btn-gold block" type="button" data-close>Close</button></div>';
+    document.body.appendChild(dlg);
+    var form = $("form", dlg), err = $(".cart-error", dlg), done = $(".order-done", dlg), busy = false;
+    dlg.addEventListener("click", function (e) { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault(); if (busy) return;
+      var f = form.elements, re = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+      if (!f.name.value.trim() || !re.test(f.email.value.trim()) || f.message.value.trim().length < 5) {
+        err.textContent = "Please add your name, a valid email and a short message."; err.hidden = false; return;
+      }
+      err.hidden = true; busy = true;
+      fetch(API + "/api/contact", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ name: f.name.value.trim(), email: f.email.value.trim(), phone: f.phone.value.trim() || null, subject: f.subject.value.trim() || null, message: f.message.value.trim(), website: f.website.value }) })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); form.hidden = true; form.reset(); done.hidden = false; })
+        .catch(function () { err.textContent = "We could not send your message. Please try again in a moment."; err.hidden = false; })
+        .then(function () { busy = false; });
+    });
+  }
+  function openContact(e) {
+    if (e) e.preventDefault();
+    if (!dlg) buildContact();
+    $("form", dlg).hidden = false; $(".order-done", dlg).hidden = true; $(".cart-error", dlg).hidden = true;
+    dlg.showModal();
+  }
+  function addContactLink() {
+    var care = $("#footCare"); if (!care) return;
+    var a = Array.prototype.slice.call(care.querySelectorAll("a")).filter(function (x) { return /contact/i.test(x.textContent); })[0];
+    if (!a) { a = document.createElement("a"); a.textContent = "Contact us"; care.appendChild(a); }
+    a.removeAttribute("data-soon"); a.href = "#contact"; a.onclick = openContact;
+  }
+  addContactLink();
+})();
