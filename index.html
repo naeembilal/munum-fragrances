@@ -218,6 +218,30 @@
   </div>
 </dialog>
 
+<!-- ============ ORDER FORM (only used when settings.orderApiUrl is set) ============ -->
+<dialog id="orderDialog" class="drawer order" aria-labelledby="orderTitle">
+  <div class="drawer-head">
+    <h2 id="orderTitle">Place your order</h2>
+    <button class="close" type="button" data-close aria-label="Close order form">&times;</button>
+  </div>
+  <form id="orderForm" class="drawer-body order-form" novalidate>
+    <p class="cart-error" id="orderError" role="alert" hidden></p>
+    <label>Full name<input name="name" autocomplete="name" required maxlength="120"></label>
+    <label>Phone (WhatsApp)<input name="phone" type="tel" autocomplete="tel" required maxlength="30"></label>
+    <label>Email (optional)<input name="email" type="email" autocomplete="email" maxlength="190"></label>
+    <label>City<input name="city" autocomplete="address-level2" required maxlength="80"></label>
+    <label>Delivery address<input name="address" autocomplete="street-address" required maxlength="190"></label>
+    <label>Note (optional)<input name="note" maxlength="500"></label>
+    <p class="fine">Payment: cash on delivery. We will call you to confirm.</p>
+    <button class="btn btn-gold block" type="submit" id="orderSubmit">Place order</button>
+  </form>
+  <div class="drawer-body order-done" id="orderDone" hidden>
+    <h3>Thank you</h3>
+    <p id="orderDoneMsg"></p>
+    <button class="btn btn-gold block" type="button" data-close>Continue shopping</button>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:2rem;text-align:center">Please enable JavaScript to browse and shop the collection.</p></noscript>
 

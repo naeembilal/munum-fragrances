@@ -8,6 +8,7 @@
   "maxQtyPerItem": 10,
   "whatsappNumber": "923001234567",
   "newsletterEndpoint": "",
+  "orderApiUrl": "",
   "shipping": "Complimentary delivery on orders over PKR 15,000 (placeholder policy).",
   "caution": [
     "Flammable until dry.",

@@ -301,5 +301,6 @@ collections:
           - { label: Max quantity per item, name: maxQtyPerItem, widget: number, value_type: int }
           - { label: "WhatsApp number for orders (digits only, with country code, no +)", name: whatsappNumber, widget: string, pattern: ['^\d{8,15}$', "Digits only, e.g. 923001234567"] }
           - { label: "Newsletter sign-up address (leave empty for demo mode)", name: newsletterEndpoint, widget: string, required: false }
+          - { label: "Shop admin address for online orders (leave empty to keep ordering on WhatsApp)", name: orderApiUrl, widget: string, required: false, pattern: ['^(https?://\S+)?$', "Full address starting with https://"] }
           - { label: Shipping note, name: shipping, widget: string, required: false }
           - { label: Caution lines, name: caution, widget: list, field: { label: Line, name: line, widget: string } }

@@ -698,8 +698,75 @@
   });
   cartBtn.addEventListener("click", openCart);
   $("#clearCart").addEventListener("click", function () { cart = {}; saveCart(); renderCart(); updateCount(); });
+  /* ---- Order API: when settings.orderApiUrl is set, orders go to the shop admin instead of WhatsApp ---- */
+  var API = String(B.orderApiUrl || "").replace(/\/+$/, "");
+  var oDlg = $("#orderDialog"), oForm = $("#orderForm"), oErr = $("#orderError"), oBusy = false;
+  if (API) $("#checkoutBtn").textContent = "Place order";
+  function orderError(msg) { oErr.textContent = msg; oErr.hidden = !msg; if (msg) oErr.scrollIntoView({ block: "nearest" }); }
+  function openOrder() {
+    $("#cartDialog").close();
+    oForm.hidden = false; $("#orderDone").hidden = true; orderError("");
+    oDlg.showModal();
+  }
+  // Turn the cart into [{sku, qty}] using the shop's own catalogue, so prices and stock are the shop's, not the browser's.
+  function cartToItems(cat) {
+    var skus = {};
+    (cat.products || []).forEach(function (p) { (p.sizes || []).forEach(function (s) { skus[p.id + "@" + s.ml] = s.sku; }); });
+    var items = [];
+    Object.keys(cart).forEach(function (k) {
+      var it = parseKey(k); if (!it) return;
+      if (!skus[it.key]) throw new Error(it.p.name + " (" + it.s.label + ") is not available to order online yet.");
+      items.push({ sku: skus[it.key], qty: cart[it.key] });
+    });
+    return items;
+  }
+  function firstError(body) {
+    if (body && body.errors) { var k = Object.keys(body.errors)[0]; if (k) return body.errors[k][0]; }
+    return (body && body.message) || "Sorry, we could not place your order. Please try again.";
+  }
+  oForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (oBusy) return;
+    var f = oForm.elements, bad = false;
+    ["name", "phone", "city", "address"].forEach(function (n) {
+      var empty = !f[n].value.trim(); f[n].setAttribute("aria-invalid", empty); if (empty) bad = true;
+    });
+    if (bad) { orderError("Please fill in your name, phone, city and address."); return; }
+    orderError(""); oBusy = true;
+    var btn = $("#orderSubmit"); btn.disabled = true; btn.textContent = "Placing order…";
+    function done() { oBusy = false; btn.disabled = false; btn.textContent = "Place order"; }
+    fetch(API + "/api/catalogue", { headers: { Accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error("catalogue"); return r.json(); })
+      .then(function (cat) {
+        var items = cartToItems(cat);
+        if (!items.length) throw new Error(L.cartEmpty);
+        return fetch(API + "/api/checkout", {
+          method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            customer: { name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim() || null },
+            address: { line1: f.address.value.trim(), city: f.city.value.trim() },
+            items: items, payment_method: "cod", note: f.note.value.trim() || null
+          })
+        });
+      })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, body: b }; }); })
+      .then(function (res) {
+        done();
+        if (!res.ok) { orderError(firstError(res.body)); return; }
+        cart = {}; saveCart(); renderCart(); updateCount();
+        oForm.hidden = true; oForm.reset(); $("#orderDone").hidden = false;
+        $("#orderDoneMsg").textContent = "Your order " + res.body.order + " is placed. Total " + money(res.body.total) + " (cash on delivery). We will contact you to confirm.";
+      })
+      .catch(function (err) {
+        done();
+        var m = err && err.message;
+        orderError(m && m !== "catalogue" && !/fetch|network/i.test(m) ? m : "We could not reach the shop. Please check your connection and try again" + (String(B.whatsappNumber || "").replace(/\D/g, "") ? ", or order on WhatsApp." : "."));
+      });
+  });
+
   $("#checkoutBtn").addEventListener("click", function () {
     if (!count()) { cartError(L.cartEmpty); return; }
+    if (API) { openOrder(); return; }
     var num = String(B.whatsappNumber || "").replace(/\D/g, "");
     if (!num) { toast(L.waNotSet, true); return; }
     var sub = 0, ph = false;
@@ -781,6 +848,7 @@
       if (v === "") { el.hidden = true; return; }
       el.innerHTML = rich(v);
     });
+    if (API) $("#checkoutBtn").textContent = "Place order";   // the shop takes orders itself, not WhatsApp
     var eb = SITE.hero && SITE.hero.eyebrow;
     if (eb && eb.length) {
       $("#heroEyebrow").innerHTML = eb.map(function (t) { return "<span>" + esc(t) + "</span>"; })
