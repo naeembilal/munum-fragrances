@@ -485,7 +485,7 @@
     var ps = [], acc = 0, t0 = performance.now(), last = t0, S = Math.max(W, H), cap = phone ? 420 : 900, per = smoke ? 2 : phone ? 12 : 22;
     function rnd(a, b) { return a + Math.random() * (b - a); }
     function emit() {
-      if (smoke) { var sa = -Math.PI / 2 + (Math.random() - .5) * 2.4; ps.push({ x: nx + rnd(-W * .16, W * .16), y: ny + rnd(-8, 8), vx: Math.cos(sa) * rnd(.02, .09) * S, vy: Math.sin(sa) * rnd(.02, .07) * S, m: true, s: rnd(44, 92), life: rnd(3, 5), age: 0, a: rnd(.07, .15) }); return; }
+      if (smoke) { var sa = -Math.PI / 2 + (Math.random() - .5) * 2.4; ps.push({ x: nx + rnd(-W * .16, W * .16), y: ny + rnd(-8, 8), vx: Math.cos(sa) * rnd(.02, .09) * S, vy: Math.sin(sa) * rnd(.02, .07) * S, m: true, s: rnd(54, 110), life: rnd(3.4, 5.4), age: 0, a: rnd(.07, .15) }); return; }
       var wide = Math.random() < .2, a = -Math.PI / 2 + (Math.random() + Math.random() + Math.random() - 1.5) * (wide ? 1.9 : 1.05), mist = Math.random() < .88;
       var sp = mist ? rnd(.35, 1.35) * S : rnd(.6, 1.5) * S;
       ps.push({ x: nx + rnd(-3, 3), y: ny, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, m: mist, s: mist ? rnd(14, 38) : rnd(1.5, 3.4), life: mist ? rnd(1.8, 3.4) : rnd(.7, 1.5), age: 0, a: mist ? rnd(.2, .45) : rnd(.7, 1) });
@@ -495,7 +495,7 @@
       var dt = Math.min(.05, (now - last) / 1000), el = now - t0, i, p, k, u, f, s;
       last = now;
       if (el < dur) {
-        if (smoke) { acc += 11 * dt; while (acc >= 1) { acc--; emit(); } }   // time-based, so a fast display does not pile up and burn out to white
+        if (smoke) { acc += 22 * dt; while (acc >= 1) { acc--; emit(); } }   // time-based, so a fast display does not pile up and burn out to white
         else for (i = 0; i < per && ps.length < cap; i++) emit();
       }
       ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = smoke ? "source-over" : "lighter";   // smoke must never add up to white
@@ -506,7 +506,7 @@
         p.vx *= k; p.vy = p.vy * k + (p.m ? -14 : 260) * dt;   // mist drifts up a touch, droplets fall
         p.x += p.vx * dt; p.y += p.vy * dt;
         u = p.age / p.life; f = Math.min(1, p.age / .12) * Math.pow(1 - u, 1.4);
-        ctx.globalAlpha = p.a * f * (smoke ? .55 : 1);
+        ctx.globalAlpha = p.a * f * (smoke ? .8 : 1);
         if (p.m) { s = p.s * (1 + u * 2.6); ctx.drawImage(spr, p.x - s, p.y - s, s * 2, s * 2); }
         else { ctx.fillStyle = "rgb(255,244,214)"; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill(); }
       }
