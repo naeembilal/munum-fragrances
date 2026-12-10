@@ -12,15 +12,17 @@ Everything on the site is edited at **https://naeembilal.github.io/munum-fragran
 Text tips: `*word*` makes gold italic, a new line makes a line break.
 
 ## Logging in
-1. The person editing needs a GitHub account with **write access** to `naeembilal/munum-fragrances`
-   (repo owner: Settings > Collaborators > Add people).
-2. Open `/admin/`, choose **Sign In Using Access Token**.
-3. Create a fine-grained token at https://github.com/settings/personal-access-tokens/new:
-   repository access = only `munum-fragrances`; permission **Contents: Read and write**.
-4. Paste it. It is kept in that browser only. Revoke it on GitHub if a device is lost.
+Sign in at `/admin/` with the **username and password** an admin created for you
+(Sveltia CMS Additions, a free Cloudflare Worker at `https://sveltia-cms-additions.naeem-billal.workers.dev`).
+No GitHub account or token is needed. On first sign-in you choose your own password (12+ characters).
 
-(For a client who should not handle tokens, set up the optional OAuth sign-in:
-Sveltia CMS Authenticator on Cloudflare Workers, then add `base_url` under `backend:` in `admin/config.yml`.)
+### Admin tasks (repo owner)
+- First time only: open `/admin/`, choose **Use Admin Secret**, enter the `ADMIN_SECRET` set when the Worker was deployed,
+  create the first admin account, then install the GitHub App on **only** `munum-fragrances`.
+- Add an editor: sign in as admin, **Administration > Users > Add User**, role **Editor**, leave "GitHub username" empty,
+  copy the temporary password and give it to them.
+- Lost secret: set a new `ADMIN_SECRET` in the Cloudflare dashboard (Workers & Pages > sveltia-cms-additions > Settings), then use the wizard's **Start Over**.
+- Consider a GitHub ruleset blocking force-push and deletion of `main` (the Administration page links to it).
 
 ## Where the data lives
 `content/settings.json`, `content/site.json`, `content/products.json`, `content/families.json`.

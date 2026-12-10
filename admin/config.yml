@@ -3,6 +3,10 @@
 backend:
   name: github
   repo: naeembilal/munum-fragrances
+  branch: main
+  # Username + password sign-in via Sveltia CMS Additions (Cloudflare Worker); editors need no GitHub account.
+  auth_type: additions
+  base_url: https://sveltia-cms-additions.naeem-billal.workers.dev
 
 # Uploaded pictures land here and are referenced relative to the site root.
 media_folder: assets/uploads
