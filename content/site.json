@@ -2,7 +2,7 @@
   "hero": {
     "eyebrow": [
       "Extrait de Parfum",
-      "Made in Pakistan"
+      "Made in Pakistan TEST"
     ],
     "title": "Presence, *engineered.*"
   },
@@ -50,9 +50,9 @@
       }
     ],
     "stamp": "Made in\nPakistan",
-    "note": "Brand copy on this section is placeholder text.",
     "image1": "assets/mavrix.webp",
-    "image2": "assets/she-rules.webp"
+    "image2": "assets/she-rules.webp",
+    "note": "Brand copy on this section is placeholder text."
   },
   "discover": {
     "eyebrow": "Discover",
@@ -99,9 +99,61 @@
     "title": "First notes,\n*delivered.*",
     "sub": "New releases and private offers from Munum Fragrances. No noise."
   },
+  "ui": {
+    "addToCart": "Add to cart",
+    "addAnother": "Add another",
+    "limit": "Limit reached",
+    "comingSoon": "Coming soon",
+    "soon": "Soon",
+    "viewNotes": "View notes",
+    "view": "View",
+    "spritz": "Spritz",
+    "remove": "Remove",
+    "addedBtn": "Added ✓",
+    "added": "added to your cart.",
+    "top": "Top",
+    "heart": "Heart",
+    "base": "Base",
+    "family": "Family",
+    "occasions": "Occasions",
+    "mood": "Mood",
+    "scentProfile": "Scent profile",
+    "notes": "Fragrance notes",
+    "gallery": "Gallery",
+    "sheet": "Fragrance sheet",
+    "wearing": "Wearing occasions",
+    "ingredients": "Ingredients",
+    "caution": "Caution",
+    "size": "Size",
+    "cartTitle": "Your cart",
+    "subtotal": "Subtotal",
+    "clearCart": "Clear cart",
+    "placeholderPrices": "Includes placeholder prices.",
+    "checkout": "Order on WhatsApp",
+    "cartEmpty": "Your cart is empty.",
+    "subscribe": "Subscribe",
+    "subscribing": "Subscribing…",
+    "pageSoon": "This page is coming soon.",
+    "cartNoSave": "Cart can't be saved on this device. It will reset when you leave.",
+    "unavailable": "Sorry, that fragrance or size isn't available.",
+    "waNotSet": "WhatsApp ordering isn't set up yet.",
+    "waIntro": "Hello {name}, I'd like to order:",
+    "waSubtotal": "Subtotal",
+    "waPending": "(prices to be confirmed)",
+    "waFooter": "Name:\nDelivery address:\nCity:"
+  },
+  "seo": {
+    "title": "Munum Fragrances — Extrait de Parfum, Made in Pakistan",
+    "description": "Six Extrait de Parfum fragrances by Munum Fragrances. Crafted and made in Pakistan.",
+    "ogTitle": "",
+    "ogDescription": ""
+  },
   "footer": {
     "tagline": "Crafted by Munum Fragrances · Made in Pakistan",
     "legalRight": "Extrait de Parfum · Made in Pakistan",
+    "exploreTitle": "Explore",
+    "careTitle": "Customer Care",
+    "cautionTitle": "Caution",
     "social": [
       {
         "label": "Instagram",
@@ -113,27 +165,6 @@
       },
       {
         "label": "TikTok",
-        "url": ""
-      }
-    ],
-    "exploreTitle": "Explore",
-    "careTitle": "Customer Care",
-    "cautionTitle": "Caution",
-    "care": [
-      {
-        "label": "Shipping & delivery",
-        "url": ""
-      },
-      {
-        "label": "Returns",
-        "url": ""
-      },
-      {
-        "label": "Contact us",
-        "url": ""
-      },
-      {
-        "label": "FAQ",
         "url": ""
       }
     ],
@@ -154,53 +185,24 @@
         "label": "Reviews",
         "url": "#reviews"
       }
+    ],
+    "care": [
+      {
+        "label": "Shipping & delivery",
+        "url": ""
+      },
+      {
+        "label": "Returns",
+        "url": ""
+      },
+      {
+        "label": "Contact us",
+        "url": ""
+      },
+      {
+        "label": "FAQ",
+        "url": ""
+      }
     ]
-  },
-  "ui": {
-    "addToCart": "Add to cart",
-    "addAnother": "Add another",
-    "limit": "Limit reached",
-    "comingSoon": "Coming soon",
-    "soon": "Soon",
-    "viewNotes": "View notes",
-    "view": "View",
-    "spritz": "Spritz",
-    "remove": "Remove",
-    "added": "added to your cart.",
-    "addedBtn": "Added ✓",
-    "top": "Top",
-    "heart": "Heart",
-    "base": "Base",
-    "family": "Family",
-    "occasions": "Occasions",
-    "mood": "Mood",
-    "scentProfile": "Scent profile",
-    "notes": "Fragrance notes",
-    "gallery": "Gallery",
-    "wearing": "Wearing occasions",
-    "ingredients": "Ingredients",
-    "caution": "Caution",
-    "size": "Size",
-    "cartTitle": "Your cart",
-    "subtotal": "Subtotal",
-    "clearCart": "Clear cart",
-    "placeholderPrices": "Includes placeholder prices.",
-    "checkout": "Order on WhatsApp",
-    "cartEmpty": "Your cart is empty.",
-    "subscribe": "Subscribe",
-    "subscribing": "Subscribing…",
-    "pageSoon": "This page is coming soon.",
-    "cartNoSave": "Cart can't be saved on this device. It will reset when you leave.",
-    "unavailable": "Sorry, that fragrance or size isn't available.",
-    "waNotSet": "WhatsApp ordering isn't set up yet.",
-    "waIntro": "Hello {name}, I'd like to order:",
-    "waSubtotal": "Subtotal",
-    "waPending": "(prices to be confirmed)",
-    "waFooter": "Name:\nDelivery address:\nCity:",
-    "sheet": "Fragrance sheet"
-  },
-  "seo": {
-    "title": "Munum Fragrances — Extrait de Parfum, Made in Pakistan",
-    "description": "Six Extrait de Parfum fragrances by Munum Fragrances. Crafted and made in Pakistan."
   }
 }
