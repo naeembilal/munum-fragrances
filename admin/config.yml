@@ -1,0 +1,236 @@
+# Munum admin panel (Sveltia CMS). Open /admin on the live site.
+# Every save becomes a commit on the repo; GitHub Pages republishes in about a minute.
+backend:
+  name: github
+  repo: naeembilal/munum-fragrances
+
+# Uploaded pictures land here and are referenced relative to the site root.
+media_folder: assets/uploads
+public_folder: assets/uploads
+
+collections:
+  # ---------------------------------------------------------------- Products
+  - name: products
+    label: Fragrances
+    files:
+      - name: products
+        label: All fragrances
+        file: content/products.json
+        fields:
+          - label: Fragrances
+            name: products
+            widget: list
+            label_singular: Fragrance
+            summary: "{{fields.name}} ({{fields.audience}})"
+            fields:
+              - { label: Name, name: name, widget: string }
+              - { label: "ID (lowercase, no spaces; used in links. Do not change on a live product)", name: id, widget: string }
+              - { label: Audience, name: audience, widget: select, options: ["For Women", "For Men"] }
+              - { label: Type, name: type, widget: string, default: "EXTRAIT DE PARFUM" }
+              - { label: Tagline, name: tagline, widget: string }
+              - label: Sizes and prices
+                name: sizes
+                widget: list
+                label_singular: Size
+                summary: "{{fields.ml}} ml: {{fields.price}}"
+                fields:
+                  - { label: Millilitres, name: ml, widget: number, value_type: int }
+                  - { label: Label shown, name: label, widget: string, hint: "e.g. 50 ML / 1.7 FL. OZ." }
+                  - { label: "Price in PKR (leave empty if not on sale)", name: price, widget: number, value_type: int, required: false }
+                  - { label: "Show as placeholder price", name: priceIsPlaceholder, widget: boolean, default: false }
+                  - { label: "Available to order", name: available, widget: boolean, default: true }
+              - { label: Box picture (front), name: image, widget: image }
+              - { label: Bottle picture (cut-out), name: bottle, widget: image }
+              - { label: Spec sheet picture, name: sheet, widget: image, required: false }
+              - label: Gallery pictures
+                name: gallery
+                widget: list
+                required: false
+                field: { label: Picture, name: picture, widget: image }
+              - { label: "Box width / height (e.g. 0.59)", name: boxAspect, widget: number, value_type: float }
+              - { label: "Bottle width / height (e.g. 0.66)", name: bottleAspect, widget: number, value_type: float }
+              - { label: "Bottle height / box height (e.g. 0.75)", name: bottleRatio, widget: number, value_type: float }
+              - label: Animated backdrop
+                name: theme
+                widget: object
+                fields:
+                  - { label: Motif, name: motif, widget: select, options: [blossom, fruit, citrus, waves, smoke] }
+              - label: Colours from the packaging
+                name: palette
+                widget: object
+                fields:
+                  - { label: Description, name: label, widget: string }
+                  - label: Three colours (background gradient)
+                    name: colors
+                    widget: list
+                    field: { label: Colour, name: colour, widget: color }
+              - { label: Scent family (label), name: family, widget: string }
+              - label: Scent families (for "Choose by mood")
+                name: families
+                widget: select
+                multiple: true
+                options: [citrus, aquatic, woody, floral, oriental]
+              - { label: Mood word, name: mood, widget: string }
+              - { label: Scent profile, name: scentProfile, widget: text }
+              - label: Notes
+                name: notes
+                widget: object
+                fields:
+                  - { label: Top notes, name: top, widget: list, field: { label: Note, name: note, widget: string } }
+                  - { label: Heart notes, name: heart, widget: list, field: { label: Note, name: note, widget: string } }
+                  - { label: Base notes, name: base, widget: list, field: { label: Note, name: note, widget: string } }
+              - { label: Wearing occasions, name: occasions, widget: list, field: { label: Occasion, name: occasion, widget: string } }
+              - { label: Ingredients, name: ingredients, widget: text }
+
+  # ---------------------------------------------------------- Scent families
+  - name: families
+    label: Scent families
+    files:
+      - name: families
+        label: Scent families ("Choose by mood")
+        file: content/families.json
+        fields:
+          - label: Families
+            name: families
+            widget: list
+            label_singular: Family
+            summary: "{{fields.name}}"
+            fields:
+              - { label: "ID (matches the ids used on fragrances)", name: id, widget: string }
+              - { label: Name, name: name, widget: string }
+              - { label: Mood line, name: mood, widget: string }
+              - { label: Description, name: blurb, widget: text }
+
+  # -------------------------------------------------------------- Page text
+  - name: pages
+    label: Page text
+    files:
+      - name: site
+        label: Home page text
+        file: content/site.json
+        fields:
+          - label: Hero (top of page)
+            name: hero
+            widget: object
+            fields:
+              - { label: Small line (two parts), name: eyebrow, widget: list, field: { label: Part, name: part, widget: string } }
+              - { label: "Headline (use *word* for gold italic)", name: title, widget: string }
+          - label: Menu labels
+            name: nav
+            widget: object
+            fields:
+              - { label: Collection, name: collection, widget: string }
+              - { label: The House, name: story, widget: string }
+              - { label: Discover, name: discover, widget: string }
+              - { label: Reviews, name: reviews, widget: string }
+              - { label: Journal, name: newsletter, widget: string }
+          - label: Collection section
+            name: collection
+            widget: object
+            fields:
+              - { label: Small title, name: eyebrow, widget: string }
+              - { label: "Heading (*word* = gold italic, new line = line break)", name: title, widget: text }
+              - { label: Intro, name: sub, widget: text }
+              - { label: "Note under the cards (empty = hide placeholder note)", name: priceNote, widget: string, required: false }
+          - label: The Look section
+            name: look
+            widget: object
+            fields:
+              - { label: Small title, name: eyebrow, widget: string }
+              - { label: Heading, name: title, widget: text }
+              - { label: Intro, name: sub, widget: text }
+          - label: The House (brand story)
+            name: story
+            widget: object
+            fields:
+              - { label: Small title, name: eyebrow, widget: string }
+              - { label: "Heading (split into two lines at the first '. ')", name: title, widget: string }
+              - { label: Paragraphs, name: paragraphs, widget: list, field: { label: Paragraph, name: paragraph, widget: text } }
+              - label: Three highlights
+                name: pillars
+                widget: list
+                label_singular: Highlight
+                summary: "{{fields.k}} {{fields.v}}"
+                fields:
+                  - { label: Big figure, name: k, widget: string }
+                  - { label: Title, name: v, widget: string }
+                  - { label: Small note, name: note, widget: string }
+              - { label: Round stamp text, name: stamp, widget: text }
+              - { label: "Note under the story (empty = hidden)", name: note, widget: string, required: false }
+          - label: Discover section
+            name: discover
+            widget: object
+            fields:
+              - { label: Small title, name: eyebrow, widget: string }
+              - { label: Heading, name: title, widget: string }
+              - { label: Intro, name: sub, widget: text }
+          - label: Reviews
+            name: reviews
+            widget: object
+            fields:
+              - { label: Small title, name: eyebrow, widget: string }
+              - { label: Heading, name: title, widget: string }
+              - { label: "Note under reviews (empty = hidden)", name: note, widget: string, required: false }
+              - label: Reviews
+                name: items
+                widget: list
+                label_singular: Review
+                summary: "{{fields.name}} ({{fields.rating}} stars)"
+                fields:
+                  - { label: Name, name: name, widget: string }
+                  - { label: City, name: location, widget: string }
+                  - { label: "Fragrance ID (e.g. mavrix)", name: product, widget: string }
+                  - { label: Stars, name: rating, widget: number, value_type: int, min: 1, max: 5 }
+                  - { label: Review, name: text, widget: text }
+          - label: Newsletter section
+            name: newsletter
+            widget: object
+            fields:
+              - { label: Small title, name: eyebrow, widget: string }
+              - { label: Heading, name: title, widget: text }
+              - { label: Intro, name: sub, widget: text }
+          - label: Footer
+            name: footer
+            widget: object
+            fields:
+              - { label: Tagline, name: tagline, widget: string }
+              - { label: Bottom right text, name: legalRight, widget: string }
+              - { label: Explore column title, name: exploreTitle, widget: string }
+              - { label: Customer care column title, name: careTitle, widget: string }
+              - { label: Caution box title, name: cautionTitle, widget: string }
+              - label: Social links (leave the link empty until the page exists)
+                name: social
+                widget: list
+                label_singular: Link
+                summary: "{{fields.label}}"
+                fields:
+                  - { label: "Network", name: label, widget: select, options: [Instagram, Facebook, TikTok] }
+                  - { label: Full link (https://...), name: url, widget: string, required: false }
+              - label: Customer care links (empty link = "coming soon")
+                name: care
+                widget: list
+                label_singular: Link
+                summary: "{{fields.label}}"
+                fields:
+                  - { label: Text, name: label, widget: string }
+                  - { label: Full link (https://...), name: url, widget: string, required: false }
+
+  # --------------------------------------------------------------- Settings
+  - name: settings
+    label: Shop settings
+    files:
+      - name: settings
+        label: Shop settings
+        file: content/settings.json
+        fields:
+          - { label: Brand name, name: name, widget: string }
+          - { label: Wordmark, name: wordmark, widget: string }
+          - { label: Wordmark second line, name: wordmarkSub, widget: string }
+          - { label: Origin text, name: origin, widget: string }
+          - { label: Currency prefix, name: currency, widget: string }
+          - { label: Number format (locale), name: locale, widget: string, hint: "e.g. en-PK" }
+          - { label: Max quantity per item, name: maxQtyPerItem, widget: number, value_type: int }
+          - { label: "WhatsApp number for orders (digits only, with country code, no +)", name: whatsappNumber, widget: string, pattern: ['^\d{8,15}$', "Digits only, e.g. 923001234567"] }
+          - { label: "Newsletter sign-up address (leave empty for demo mode)", name: newsletterEndpoint, widget: string, required: false }
+          - { label: Shipping note, name: shipping, widget: string, required: false }
+          - { label: Caution lines, name: caution, widget: list, field: { label: Line, name: line, widget: string } }

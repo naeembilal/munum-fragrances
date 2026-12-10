@@ -1,0 +1,34 @@
+{
+  "families": [
+    {
+      "id": "citrus",
+      "name": "Citrus",
+      "mood": "Bright & Awake",
+      "blurb": "Bergamot, yuzu, lemon and tangerine open most of the collection with clean, sparkling energy. Choose citrus for mornings, meetings and a sharp first impression."
+    },
+    {
+      "id": "aquatic",
+      "name": "Aquatic",
+      "mood": "Cool & Effortless",
+      "blurb": "Ocean breeze, water lily and aquatic melon. Fresh, airy and easy to wear all season, from the gym to the weekend."
+    },
+    {
+      "id": "woody",
+      "name": "Woody",
+      "mood": "Grounded & Composed",
+      "blurb": "Vetiver, sandalwood, cedarwood and amberwood give structure and a long, quiet finish. Understated authority."
+    },
+    {
+      "id": "floral",
+      "name": "Floral",
+      "mood": "Radiant & Poised",
+      "blurb": "Jasmine sambac, neroli and orange blossom. A luminous heart with warmth beneath it."
+    },
+    {
+      "id": "oriental",
+      "name": "Oriental",
+      "mood": "Deep & Magnetic",
+      "blurb": "Amber, bourbon vanilla, ambergris and warm spice. Rich, resinous and made for the evening."
+    }
+  ]
+}

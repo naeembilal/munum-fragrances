@@ -28,11 +28,11 @@
       <span class="brand-text"><b>MUNUM</b><small>FRAGRANCES</small></span>
     </a>
     <nav id="nav" class="nav" aria-label="Primary">
-      <a href="#collection">Collection</a>
-      <a href="#story">The House</a>
-      <a href="#discover">Discover</a>
-      <a href="#reviews">Reviews</a>
-      <a href="#newsletter">Journal</a>
+      <a href="#collection" data-c="nav.collection">Collection</a>
+      <a href="#story" data-c="nav.story">The House</a>
+      <a href="#discover" data-c="nav.discover">Discover</a>
+      <a href="#reviews" data-c="nav.reviews">Reviews</a>
+      <a href="#newsletter" data-c="nav.newsletter">Journal</a>
     </nav>
     <div class="bar-actions">
       <button class="cart-btn" id="cartBtn" type="button" aria-haspopup="dialog" aria-label="Open cart, 0 items">
@@ -53,8 +53,8 @@
   <div class="motif" id="motif" aria-hidden="true"></div>
   <div class="wrap hero-inner">
     <header class="hero-head">
-      <p class="eyebrow"><span>Extrait de Parfum</span><span class="sep" aria-hidden="true">&middot;</span><span>Made in Pakistan</span></p>
-      <h1 id="heroTitle">Presence, <em>engineered.</em></h1>
+      <p class="eyebrow" id="heroEyebrow"><span>Extrait de Parfum</span><span class="sep" aria-hidden="true">&middot;</span><span>Made in Pakistan</span></p>
+      <h1 id="heroTitle" data-c="hero.title">Presence, <em>engineered.</em></h1>
     </header>
     <div class="cf" role="group" aria-roledescription="carousel" aria-label="Choose a fragrance. Use the left and right arrow keys, drag, or the buttons.">
       <button class="cf-nav" type="button" id="cfPrev" aria-label="Previous fragrance"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -71,9 +71,9 @@
 <section class="section collection" id="collection" tabindex="-1" aria-labelledby="collTitle">
   <div class="wrap">
     <header class="sec-head reveal">
-      <p class="eyebrow dark">The Collection</p>
-      <h2 id="collTitle">Six fragrances.<br><em>One standard.</em></h2>
-      <p class="sec-sub">Each Extrait de Parfum takes its colour from its box. Open any card for notes, occasions and ingredients.</p>
+      <p class="eyebrow dark" data-c="collection.eyebrow">The Collection</p>
+      <h2 id="collTitle" data-c="collection.title">Six fragrances.<br><em>One standard.</em></h2>
+      <p class="sec-sub" data-c="collection.sub">Each Extrait de Parfum takes its colour from its box. Open any card for notes, occasions and ingredients.</p>
     </header>
     <div class="grid" id="productGrid"></div>
     <p class="fine reveal" id="priceNote">* Prices shown are placeholders pending final pricing.</p>
@@ -84,9 +84,9 @@
 <section class="section film" id="look" aria-labelledby="lookTitle">
   <div class="wrap film-grid">
     <div class="film-copy reveal">
-      <p class="eyebrow">The Look</p>
-      <h2 id="lookTitle">Six moods,<br><em>one house.</em></h2>
-      <p class="sec-sub">Every fragrance has its own world: citrus groves, ocean spray, smoke and stone. Watch them drift by, then open the one that speaks to you.</p>
+      <p class="eyebrow" data-c="look.eyebrow">The Look</p>
+      <h2 id="lookTitle" data-c="look.title">Six moods,<br><em>one house.</em></h2>
+      <p class="sec-sub" data-c="look.sub">Every fragrance has its own world: citrus groves, ocean spray, smoke and stone. Watch them drift by, then open the one that speaks to you.</p>
       <button class="btn btn-gold" type="button" id="reelMore" data-open="she-rules">View She Rules</button>
     </div>
     <div class="reel reveal" id="reel" role="group" aria-label="Fragrance settings, slideshow"></div>
@@ -99,14 +99,14 @@
     <div class="story-visual reveal" aria-hidden="true">
       <div class="plate p1"><img src="assets/mavrix.webp" alt="" width="569" height="900" loading="lazy"></div>
       <div class="plate p2"><img src="assets/she-rules.webp" alt="" width="529" height="900" loading="lazy"></div>
-      <span class="stamp">Made in<br>Pakistan</span>
+      <span class="stamp" data-c="story.stamp">Made in<br>Pakistan</span>
     </div>
     <div class="story-copy reveal">
       <p class="eyebrow" id="storyEyebrow"></p>
       <h2 id="storyTitle"></h2>
       <div id="storyBody"></div>
       <dl class="pillars" id="pillars"></dl>
-      <p class="fine light" data-placeholder>Brand copy on this section is placeholder text.</p>
+      <p class="fine light" id="storyNote" data-c="story.note">Brand copy on this section is placeholder text.</p>
     </div>
   </div>
 </section>
@@ -115,9 +115,9 @@
 <section class="section discover" id="discover" aria-labelledby="discTitle">
   <div class="wrap">
     <header class="sec-head reveal">
-      <p class="eyebrow dark">Discover</p>
-      <h2 id="discTitle">Choose by <em>mood.</em></h2>
-      <p class="sec-sub">Scent families are editorial groupings mapped from each fragrance's notes.</p>
+      <p class="eyebrow dark" data-c="discover.eyebrow">Discover</p>
+      <h2 id="discTitle" data-c="discover.title">Choose by <em>mood.</em></h2>
+      <p class="sec-sub" data-c="discover.sub">Scent families are editorial groupings mapped from each fragrance's notes.</p>
     </header>
     <div class="disc-layout reveal">
       <div class="tabs" role="tablist" aria-label="Scent families" id="familyTabs"></div>
@@ -130,8 +130,8 @@
 <section class="section reviews" id="reviews" aria-labelledby="revTitle">
   <div class="wrap">
     <header class="sec-head reveal">
-      <p class="eyebrow">Reviews</p>
-      <h2 id="revTitle">Worn, <em>and remembered.</em></h2>
+      <p class="eyebrow" data-c="reviews.eyebrow">Reviews</p>
+      <h2 id="revTitle" data-c="reviews.title">Worn, <em>and remembered.</em></h2>
     </header>
     <div class="rev-grid" id="reviewGrid"></div>
     <p class="fine light" id="reviewsNote"></p>
@@ -142,9 +142,9 @@
 <section class="section news" id="newsletter" aria-labelledby="newsTitle">
   <div class="wrap news-inner reveal">
     <div>
-      <p class="eyebrow dark">The Journal</p>
-      <h2 id="newsTitle">First notes,<br><em>delivered.</em></h2>
-      <p class="sec-sub">New releases and private offers from Munum Fragrances. No noise.</p>
+      <p class="eyebrow dark" data-c="newsletter.eyebrow">The Journal</p>
+      <h2 id="newsTitle" data-c="newsletter.title">First notes,<br><em>delivered.</em></h2>
+      <p class="sec-sub" data-c="newsletter.sub">New releases and private offers from Munum Fragrances. No noise.</p>
     </div>
     <form id="newsForm" class="news-form" novalidate>
       <label for="newsEmail">Email address</label>
@@ -166,7 +166,7 @@
         <span class="glyph" aria-hidden="true"></span>
         <span class="brand-text"><b>MUNUM</b><small>FRAGRANCES</small></span>
       </a>
-      <p>Crafted by Munum Fragrances &middot; Made in Pakistan</p>
+      <p data-c="footer.tagline">Crafted by Munum Fragrances &middot; Made in Pakistan</p>
       <div class="social" aria-label="Social media">
         <a href="#" data-soon aria-label="Instagram"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8" fill="currentColor"/></svg></a>
         <a href="#" data-soon aria-label="Facebook"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 21v-8h3l.5-3.5H14V7.7c0-1 .4-1.7 1.8-1.7h1.8V3.1C17.2 3 16.2 3 15.1 3 12.8 3 11 4.4 11 7v2.5H8V13h3v8z"/></svg></a>
@@ -175,25 +175,25 @@
       </div>
     </div>
     <nav aria-label="Footer navigation">
-      <h3>Explore</h3>
+      <h3 data-c="footer.exploreTitle">Explore</h3>
       <a href="#collection">Collection</a>
       <a href="#story">The House</a>
       <a href="#discover">Scent families</a>
       <a href="#reviews">Reviews</a>
     </nav>
-    <nav aria-label="Customer care">
-      <h3>Customer Care</h3>
+    <nav aria-label="Customer care" id="footCare">
+      <h3 data-c="footer.careTitle">Customer Care</h3>
       <a href="#" data-soon>Shipping &amp; delivery</a>
       <a href="#" data-soon>Returns</a>
       <a href="#" data-soon>Contact us</a>
       <a href="#" data-soon>FAQ</a>
     </nav>
     <div class="caution-box" id="footCaution">
-      <h3>Caution</h3>
+      <h3 data-c="footer.cautionTitle">Caution</h3>
       <p></p>
     </div>
   </div>
-  <div class="wrap legal"><span>&copy; <span id="yr"></span> Munum Fragrances. All rights reserved.</span><span>Extrait de Parfum &middot; Made in Pakistan</span></div>
+  <div class="wrap legal"><span>&copy; <span id="yr"></span> Munum Fragrances. All rights reserved.</span><span data-c="footer.legalRight">Extrait de Parfum &middot; Made in Pakistan</span></div>
 </footer>
 
 <!-- ============ PRODUCT DIALOG ============ -->
@@ -222,6 +222,5 @@
 <noscript><p style="padding:2rem;text-align:center">Please enable JavaScript to browse and shop the collection.</p></noscript>
 
 <script src="js/data.js"></script>
-<script src="js/app.js"></script>
 </body>
 </html>

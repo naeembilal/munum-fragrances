@@ -768,6 +768,40 @@
     setActive();
   }
 
+  /* ---------------- editable page copy (content/site.json) ---------------- */
+  var SITE = window.SITE || {};
+  function sitePath(path) { return path.split(".").reduce(function (o, k) { return o == null ? o : o[k]; }, SITE); }
+  // "*word*" becomes <em>, a newline becomes <br>; everything else is escaped.
+  function rich(t) { return esc(t).replace(/\*([^*]+)\*/g, "<em>$1</em>").replace(/\n/g, "<br>"); }
+  function bindSite() {
+    $$("[data-c]").forEach(function (el) {
+      var v = sitePath(el.getAttribute("data-c"));
+      if (typeof v !== "string") return;
+      if (v === "") { el.hidden = true; return; }
+      el.innerHTML = rich(v);
+    });
+    var eb = SITE.hero && SITE.hero.eyebrow;
+    if (eb && eb.length) {
+      $("#heroEyebrow").innerHTML = eb.map(function (t) { return "<span>" + esc(t) + "</span>"; })
+        .join('<span class="sep" aria-hidden="true">&middot;</span>');
+    }
+    var pn = SITE.collection && SITE.collection.priceNote;
+    if (pn) $("#priceNote").textContent = pn;
+    var f = SITE.footer || {};
+    (f.social || []).forEach(function (x) {
+      var a = $('.social a[aria-label="' + x.label + '"]');
+      if (a && x.url) { a.href = x.url; a.target = "_blank"; a.rel = "noopener"; a.removeAttribute("data-soon"); }
+    });
+    var care = $("#footCare");
+    if (care && f.care) {
+      care.innerHTML = '<h3>' + rich(f.careTitle || "Customer Care") + "</h3>" + f.care.map(function (x) {
+        return x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.label) + "</a>"
+                     : '<a href="#" data-soon>' + esc(x.label) + "</a>";
+      }).join("");
+    }
+  }
+  bindSite();
+
   $("#yr").textContent = new Date().getFullYear();
   // Footer WhatsApp icon opens a chat when a number is configured.
   var waNum = String(B.whatsappNumber || "").replace(/\D/g, ""), waLink = $('.social a[aria-label="WhatsApp"]');

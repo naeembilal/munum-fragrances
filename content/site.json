@@ -1,0 +1,139 @@
+{
+  "hero": {
+    "eyebrow": [
+      "Extrait de Parfum",
+      "Made in Pakistan"
+    ],
+    "title": "Presence, *engineered.*"
+  },
+  "nav": {
+    "collection": "Collection",
+    "story": "The House",
+    "discover": "Discover",
+    "reviews": "Reviews",
+    "newsletter": "Journal"
+  },
+  "collection": {
+    "eyebrow": "The Collection",
+    "title": "Six fragrances.\n*One standard.*",
+    "sub": "Each Extrait de Parfum takes its colour from its box. Open any card for notes, occasions and ingredients.",
+    "priceNote": ""
+  },
+  "look": {
+    "eyebrow": "The Look",
+    "title": "Six moods,\n*one house.*",
+    "sub": "Every fragrance has its own world: citrus groves, ocean spray, smoke and stone. Watch them drift by, then open the one that speaks to you."
+  },
+  "story": {
+    "eyebrow": "The House",
+    "title": "Engineered with intent. Crafted in Pakistan.",
+    "paragraphs": [
+      "Every Munum fragrance begins with a person and an entrance: the executive, the host, the one who walks in and changes the room. We build each scent around that moment, then refine it until it holds.",
+      "Our Extrait de Parfum compositions are built on a rich 30% Extrait base and presented in an elegant flacon, composed to last from the first spray to the last handshake.",
+      "Crafted by Munum Fragrances, Made in Pakistan."
+    ],
+    "pillars": [
+      {
+        "k": "30%",
+        "v": "Extrait strength",
+        "note": "Across the range"
+      },
+      {
+        "k": "50 ml",
+        "v": "Extrait de Parfum",
+        "note": "100 ml arriving soon"
+      },
+      {
+        "k": "6",
+        "v": "Signature scents",
+        "note": "Two for her, four for him"
+      }
+    ],
+    "stamp": "Made in\nPakistan",
+    "note": "Brand copy on this section is placeholder text."
+  },
+  "discover": {
+    "eyebrow": "Discover",
+    "title": "Choose by *mood.*",
+    "sub": "Scent families are editorial groupings mapped from each fragrance's notes."
+  },
+  "reviews": {
+    "eyebrow": "Reviews",
+    "title": "Worn, *and remembered.*",
+    "note": "Sample testimonials: placeholder content, not real customers.",
+    "items": [
+      {
+        "name": "Sample Reviewer A.",
+        "location": "Karachi",
+        "product": "mavrix",
+        "rating": 5,
+        "text": "Clean, sharp, and it stays through a full day of meetings. The citrus opening is exactly what I wanted."
+      },
+      {
+        "name": "Sample Reviewer S.",
+        "location": "Lahore",
+        "product": "she-rules",
+        "rating": 5,
+        "text": "Warm vanilla underneath, bright on top. I get compliments every time I wear it to the office."
+      },
+      {
+        "name": "Sample Reviewer H.",
+        "location": "Islamabad",
+        "product": "vexus",
+        "rating": 5,
+        "text": "Dark, smoky and sweet. This is my winter evening scent now, and it fills a room without shouting."
+      },
+      {
+        "name": "Sample Reviewer Z.",
+        "location": "Dubai",
+        "product": "axion",
+        "rating": 4,
+        "text": "Fresh and versatile. Works for the gym and still feels polished enough for dinner."
+      }
+    ]
+  },
+  "newsletter": {
+    "eyebrow": "The Journal",
+    "title": "First notes,\n*delivered.*",
+    "sub": "New releases and private offers from Munum Fragrances. No noise."
+  },
+  "footer": {
+    "tagline": "Crafted by Munum Fragrances · Made in Pakistan",
+    "legalRight": "Extrait de Parfum · Made in Pakistan",
+    "social": [
+      {
+        "label": "Instagram",
+        "url": ""
+      },
+      {
+        "label": "Facebook",
+        "url": ""
+      },
+      {
+        "label": "TikTok",
+        "url": ""
+      }
+    ],
+    "exploreTitle": "Explore",
+    "careTitle": "Customer Care",
+    "cautionTitle": "Caution",
+    "care": [
+      {
+        "label": "Shipping & delivery",
+        "url": ""
+      },
+      {
+        "label": "Returns",
+        "url": ""
+      },
+      {
+        "label": "Contact us",
+        "url": ""
+      },
+      {
+        "label": "FAQ",
+        "url": ""
+      }
+    ]
+  }
+}

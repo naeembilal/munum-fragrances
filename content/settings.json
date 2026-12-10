@@ -1,0 +1,18 @@
+{
+  "name": "Munum Fragrances",
+  "wordmark": "MUNUM",
+  "wordmarkSub": "FRAGRANCES",
+  "origin": "Made in Pakistan",
+  "currency": "PKR",
+  "locale": "en-PK",
+  "maxQtyPerItem": 10,
+  "caution": [
+    "Flammable until dry.",
+    "Keep away from flames and heat.",
+    "Avoid spraying in eyes.",
+    "For external use only."
+  ],
+  "whatsappNumber": "923001234567",
+  "newsletterEndpoint": "",
+  "shipping": "Complimentary delivery on orders over PKR 15,000 (placeholder policy)."
+}
