@@ -489,6 +489,11 @@ h1{line-height:.98}
 .btn-line{border-color:var(--line);color:var(--ink);background:transparent}
 .btn-line:hover{border-color:var(--gold-deep);color:var(--gold-deep)}
 .pd-buy .btn{min-height:46px}
+@media (max-width:600px){
+  .pd-buy .add{flex:1 1 100%}   /* price + Spritz on one row, Add to cart full width below */
+  .site-header:has(.nav.open){background:rgba(14,13,12,.96);border-color:var(--line-dark)}   /* solid bar while the menu is open */
+}
+@media (pointer:coarse){.qty button{width:44px;height:44px}}
 
 .cf-nav{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--frame-dark);background:rgba(14,13,12,.55);color:var(--gold);display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);z-index:20;transition:background .3s,border-color .3s}
 .cf-nav:hover{border-color:var(--gold);background:rgba(212,175,106,.14)}
@@ -594,6 +599,8 @@ h1{line-height:.98}
   .cf-dot{width:40px;height:40px}
   .hero .eyebrow{letter-spacing:.16em;line-height:1.5;font-size:.72rem;justify-content:center;text-align:center;text-wrap:balance}
   .hero .eyebrow::before{display:none}
+  .hero .eyebrow{flex-wrap:wrap;column-gap:.6rem;row-gap:.15rem}
+  @media (max-width:380px){.hero .eyebrow .sep{display:none}}   /* two clean lines, no dangling dot */
   .cf-meta span:nth-child(3){display:none}
   .motif{opacity:.6}
   .cf-buy .btn{flex:1 1 40%}
