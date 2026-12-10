@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Page not found | Munum Fragrances</title><meta name="robots" content="noindex">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0E0D0C;color:#FBF8F3;font:16px/1.6 Georgia,serif;text-align:center}a{color:#D4AF6A}</style></head>
+<body><main><h1>This page has moved or does not exist</h1><p id="msg"><a href="./">Back to Munum Fragrances</a></p></main>
+<script>
+/* GitHub Pages shows this page for any unknown address. If the shop admin has a redirect for it, follow it. */
+(function () {
+  fetch("content/settings.json", { cache: "no-cache" }).then(function (r) { return r.json(); }).then(function (s) {
+    var api = String(s.orderApiUrl || "").replace(/\/+$/, ""); if (!api) return;
+    return fetch(api + "/api/redirects", { headers: { Accept: "application/json" } }).then(function (r) { return r.json(); }).then(function (list) {
+      var base = location.pathname.replace(/[^\/]*$/, ""), here = [location.pathname, "/" + location.pathname.slice(base.length)];
+      for (var i = 0; i < list.length; i++) {
+        if (here.indexOf(list[i].from_path) < 0 || !/^(https?:\/\/|\/|#)/i.test(list[i].to_url)) continue;
+        try { navigator.sendBeacon(api + "/api/redirects/hit?from_path=" + encodeURIComponent(list[i].from_path)); } catch (e) {}   // no body or JSON header, so no CORS preflight to be cancelled by the redirect
+        location.replace(list[i].to_url); return;
+      }
+    });
+  }).catch(function () {});
+})();
+</script></body></html>

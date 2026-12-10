@@ -64,6 +64,8 @@
     });
     var s = document.createElement("script");
     s.src = "js/app.js";
+    // Shop-admin features (menus, banners, redirects, contact form) load after the page is ready, and only matter when orderApiUrl is set.
+    if (settings.orderApiUrl) s.onload = function () { var x = document.createElement("script"); x.src = "js/shop.js"; x.onload = function () { var y = document.createElement("script"); y.src = "js/shop-extras.js"; document.body.appendChild(y); }; document.body.appendChild(x); };
     document.body.appendChild(s);
   }).catch(fail);
 })();

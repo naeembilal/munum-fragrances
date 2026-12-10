@@ -60,3 +60,10 @@ Skip link, landmarks, native `<dialog>` (focus trap, Esc, focus return), ARIA ta
 
 ## Safety caution (from the PDF)
 Shown in each product dialog and in the footer: Flammable until dry. Keep away from flames and heat. Avoid spraying in eyes. For external use only. Edit once in `BRAND.caution`.
+
+## Shop admin features (only when `orderApiUrl` is set)
+With `content/settings.json` `orderApiUrl` pointing at the shop admin, `js/shop.js` adds menus, banners, redirects, the contact form and visit counts,
+and `js/shop-extras.js` adds: reviews and "You may also like" in the product dialog, pre-order and digital-download notes, pickup or delivery,
+discount / gift card / referral codes at checkout (no address asked for digital-only carts), a "Send payment proof" link in the footer,
+and a journal (blog) section. Each is switched on or off in the admin under Settings, and everything fails quietly if the admin is unreachable.
+The shop admin must list this site's address in its `STOREFRONT_ORIGINS`. Leave `orderApiUrl` empty to keep the WhatsApp-only site.

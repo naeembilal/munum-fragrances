@@ -114,6 +114,7 @@
     if (next < 1) { delete cart[key]; } else { cart[key] = next; }
     cartError("");
     saveCart(); renderCart(); updateCount(true);
+    if (qty > 0 && window.munumTrack) window.munumTrack("add_to_cart");
     return true;
   }
   function remove(key) { delete cart[key]; cartError(""); saveCart(); renderCart(); updateCount(); }
@@ -239,7 +240,9 @@
     if (!pDlg.open) pDlg.showModal();
     $("#productBody").scrollTop = 0;
     pdCur = p; revealDialog(p, 0);
+    document.dispatchEvent(new CustomEvent("munum:product", { detail: { id: p.id } }));
   }
+  window.munumOpenProduct = openProduct;
 
   /* ---------------- cart drawer ---------------- */
   var cDlg = $("#cartDialog");
@@ -343,8 +346,10 @@
       if (!v) { say("Please enter your email address.", "err"); input.focus(); return; }
       if (!re.test(v)) { say("That email doesn't look right. Check it and try again.", "err"); input.focus(); return; }
       btn.disabled = true; btn.textContent = L.subscribing; say("");
-      var req = B.newsletterEndpoint
-        ? fetch(B.newsletterEndpoint, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: v }) })
+      // The shop admin takes sign-ups when it is connected; otherwise the old endpoint (or demo mode).
+      var ep = B.orderApiUrl ? String(B.orderApiUrl).replace(/\/+$/, "") + "/api/subscribe" : B.newsletterEndpoint;
+      var req = ep
+        ? fetch(ep, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ email: v, source: "website", website: form.elements.website ? form.elements.website.value : "" }) })
             .then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); })
         : new Promise(function (res) { setTimeout(res, 600); });   // demo: no backend
       req.then(function () {
@@ -698,8 +703,102 @@
   });
   cartBtn.addEventListener("click", openCart);
   $("#clearCart").addEventListener("click", function () { cart = {}; saveCart(); renderCart(); updateCount(); });
+  /* ---- Order API: when settings.orderApiUrl is set, orders go to the shop admin instead of WhatsApp ---- */
+  var API = String(B.orderApiUrl || "").replace(/\/+$/, "");
+  var oDlg = $("#orderDialog"), oForm = $("#orderForm"), oErr = $("#orderError"), oBusy = false;
+  if (API) $("#checkoutBtn").textContent = "Place order";
+  function orderError(msg) { oErr.textContent = msg; oErr.hidden = !msg; if (msg) oErr.scrollIntoView({ block: "nearest" }); }
+  function openOrder() {
+    $("#cartDialog").close();
+    oForm.hidden = false; $("#orderDone").hidden = true; orderError("");
+    oDlg.showModal();
+    if (window.munumTrack) window.munumTrack("checkout_start");
+    catalogue().then(function (cat) {   // lets the extras hide the address for digital-only carts
+      var items; try { items = cartToItems(cat); } catch (e) { items = []; }
+      document.dispatchEvent(new CustomEvent("munum:order-open", { detail: { cat: cat, items: items } }));
+    }).catch(function () {});
+  }
+  // Turn the cart into [{sku, qty}] using the shop's own catalogue, so prices and stock are the shop's, not the browser's.
+  function cartToItems(cat) {
+    var skus = {};
+    (cat.products || []).forEach(function (p) { (p.sizes || []).forEach(function (s) { skus[p.id + "@" + s.ml] = s.sku; }); });
+    var items = [];
+    Object.keys(cart).forEach(function (k) {
+      var it = parseKey(k); if (!it) return;
+      if (!skus[it.key]) throw new Error(it.p.name + " (" + it.s.label + ") is not available to order online yet.");
+      items.push({ sku: skus[it.key], qty: cart[it.key] });
+    });
+    return items;
+  }
+  function firstError(body) {
+    if (body && body.errors) { var k = Object.keys(body.errors)[0]; if (k) return body.errors[k][0]; }
+    return (body && body.message) || "Sorry, we could not place your order. Please try again.";
+  }
+  // Remember the cart once an email or phone is typed, so the shop can send one reminder if the order is not finished.
+  var catPromise;
+  function catalogue() { return catPromise || (catPromise = fetch(API + "/api/catalogue", { headers: { Accept: "application/json" } }).then(function (r) { if (!r.ok) throw new Error("catalogue"); return r.json(); })); }
+  function captureCart() {
+    var f = oForm.elements, email = f.email.value.trim(), phone = f.phone.value.trim();
+    if (!count() || !(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email) || phone.length >= 7)) return;
+    catalogue().then(function (cat) {
+      return fetch(API + "/api/cart", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ email: email || null, phone: phone || null, name: f.name.value.trim() || null, items: cartToItems(cat) }) });
+    }).catch(function () {});   // never bother the customer about this
+  }
+  if (API) { oForm.elements.email.addEventListener("change", captureCart); oForm.elements.phone.addEventListener("change", captureCart); }
+  oForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (oBusy) return;
+    var f = oForm.elements, bad = false;
+    ["name", "phone"].forEach(function (n) {
+      var empty = !f[n].value.trim(); f[n].setAttribute("aria-invalid", empty); if (empty) bad = true;
+    });
+    if (bad) { orderError("Please fill in your name and phone."); return; }
+    orderError(""); oBusy = true;
+    var btn = $("#orderSubmit"); btn.disabled = true; btn.textContent = "Placing order…";
+    function done() { oBusy = false; btn.disabled = false; btn.textContent = "Place order"; }
+    fetch(API + "/api/catalogue", { headers: { Accept: "application/json" } })
+      .then(function (r) { if (!r.ok) throw new Error("catalogue"); return r.json(); })
+      .then(function (cat) {
+        var items = cartToItems(cat);
+        if (!items.length) throw new Error(L.cartEmpty);
+        var ex = window.munumOrderExtras ? window.munumOrderExtras(items, cat) : {};   // delivery choice, codes, digital-only
+        var needAddress = !ex.noAddress;
+        ["city", "address"].forEach(function (n) { f[n].setAttribute("aria-invalid", needAddress && !f[n].value.trim()); });
+        if (needAddress && (!f.city.value.trim() || !f.address.value.trim())) throw new Error("Please fill in your city and address.");
+        var body = {
+          customer: { name: f.name.value.trim(), phone: f.phone.value.trim(), email: f.email.value.trim() || null },
+          items: items, payment_method: "cod", note: f.note.value.trim() || null
+        };
+        if (needAddress) body.address = { line1: f.address.value.trim(), city: f.city.value.trim() };
+        Object.keys(ex.fields || {}).forEach(function (k) { body[k] = ex.fields[k]; });
+        return fetch(API + "/api/checkout", {
+          method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(body)
+        });
+      })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (b) { return { ok: r.ok, body: b }; }); })
+      .then(function (res) {
+        done();
+        if (!res.ok) { orderError(firstError(res.body)); return; }
+        cart = {}; saveCart(); renderCart(); updateCount();
+        oForm.hidden = true; oForm.reset(); $("#orderDone").hidden = false;
+        var b = res.body, owed = b.toPay != null ? b.toPay : b.total;
+        $("#orderDoneMsg").textContent = "Your order " + b.order + " is placed. Total " + money(b.total) +
+          (b.paidWithGiftCard ? ", " + money(b.paidWithGiftCard) + " paid by gift card" : "") +
+          (owed > 0 ? ". " + money(owed) + " to pay on delivery or pickup" : ". Nothing more to pay") + ". We will contact you to confirm.";
+        document.dispatchEvent(new CustomEvent("munum:order-placed", { detail: b }));
+      })
+      .catch(function (err) {
+        done();
+        var m = err && err.message;
+        orderError(m && m !== "catalogue" && !/fetch|network/i.test(m) ? m : "We could not reach the shop. Please check your connection and try again" + (String(B.whatsappNumber || "").replace(/\D/g, "") ? ", or order on WhatsApp." : "."));
+      });
+  });
+
   $("#checkoutBtn").addEventListener("click", function () {
     if (!count()) { cartError(L.cartEmpty); return; }
+    if (API) { openOrder(); return; }
     var num = String(B.whatsappNumber || "").replace(/\D/g, "");
     if (!num) { toast(L.waNotSet, true); return; }
     var sub = 0, ph = false;
@@ -781,6 +880,7 @@
       if (v === "") { el.hidden = true; return; }
       el.innerHTML = rich(v);
     });
+    if (API) $("#checkoutBtn").textContent = "Place order";   // the shop takes orders itself, not WhatsApp
     var eb = SITE.hero && SITE.hero.eyebrow;
     if (eb && eb.length) {
       $("#heroEyebrow").innerHTML = eb.map(function (t) { return "<span>" + esc(t) + "</span>"; })
