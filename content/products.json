@@ -1,10 +1,11 @@
 {
   "products": [
     {
-      "id": "she-rules",
       "name": "She Rules",
+      "id": "she-rules",
       "audience": "For Women",
       "type": "EXTRAIT DE PARFUM",
+      "tagline": "Signature Daily Power Fragrance TEST",
       "sizes": [
         {
           "ml": 50,
@@ -73,14 +74,14 @@
         "Executive & Boardroom Presence",
         "Formal Galas & Evening Wear"
       ],
-      "tagline": "Signature Daily Power Fragrance",
       "ingredients": "Alcohol Denat. (70% Vol.), Parfum (Fragrance), Aqua (Water), Linalool, Limonene, Hydroxycitronellal, Benzyl Salicylate, Coumarin, Geraniol, Citronellol."
     },
     {
-      "id": "attrax",
       "name": "Attrax",
+      "id": "attrax",
       "audience": "For Men",
       "type": "EXTRAIT DE PARFUM",
+      "tagline": "Year-Round Signature Nightwear",
       "sizes": [
         {
           "ml": 50,
@@ -148,14 +149,14 @@
         "Date Nights & Evening Seduction",
         "Clubbing & High-Energy Socials"
       ],
-      "tagline": "Year-Round Signature Nightwear",
       "ingredients": "Alcohol Denat. (70% Vol.), Parfum (Fragrance), Aqua (Water), Limonene, Linalool, Coumarin, Citral, Citronellol, Geraniol."
     },
     {
-      "id": "mavrix",
       "name": "Mavrix",
+      "id": "mavrix",
       "audience": "For Men",
       "type": "EXTRAIT DE PARFUM",
+      "tagline": "Clean Professional Signature",
       "sizes": [
         {
           "ml": 50,
@@ -226,14 +227,14 @@
         "Executive Boardroom Wear",
         "Formal Daytime Meetings"
       ],
-      "tagline": "Clean Professional Signature",
       "ingredients": "Alcohol Denat. (70% Vol.), Parfum (Fragrance), Aqua (Water), Limonene, Linalool, Citronellol, Geraniol, Citral, Coumarin, Isoeugenol."
     },
     {
-      "id": "axion",
       "name": "Axion",
+      "id": "axion",
       "audience": "For Men",
       "type": "EXTRAIT DE PARFUM",
+      "tagline": "Versatile All-Season Fresh Wear",
       "sizes": [
         {
           "ml": 50,
@@ -307,14 +308,14 @@
         "Daily Signature Scent",
         "Gym & Athletic Performance"
       ],
-      "tagline": "Versatile All-Season Fresh Wear",
       "ingredients": "Alcohol Denat. (70% Vol.), Parfum (Fragrance), Aqua (Water), Limonene, Linalool, Coumarin, Citronellol, Alpha Isomethyl Ionone, Citral, Geraniol."
     },
     {
-      "id": "vexus",
       "name": "Vexus",
+      "id": "vexus",
       "audience": "For Men",
       "type": "EXTRAIT DE PARFUM",
+      "tagline": "Fall & Winter Statement",
       "sizes": [
         {
           "ml": 50,
@@ -384,14 +385,14 @@
         "High-End Nightlife & VIP Events",
         "Signature Evening Wear"
       ],
-      "tagline": "Fall & Winter Statement",
       "ingredients": "Alcohol Denat. (70% Vol.), Parfum (Fragrance), Aqua (Water), Limonene, Linalool, Citral, Coumarin, Geraniol."
     },
     {
-      "id": "so-what",
       "name": "So What",
+      "id": "so-what",
       "audience": "For Women",
       "type": "EXTRAIT DE PARFUM",
+      "tagline": "Playful Statement Fragrance",
       "sizes": [
         {
           "ml": 50,
@@ -462,7 +463,6 @@
         "High-Energy Daytime Wear",
         "Casual Nights Out"
       ],
-      "tagline": "Playful Statement Fragrance",
       "ingredients": "Alcohol Denat. (70% Vol.), Parfum (Fragrance), Aqua (Water), Limonene, Linalool, Benzyl Salicylate, Citronellol, Geraniol, Alpha-Isomethyl Ionone."
     }
   ]
