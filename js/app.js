@@ -485,7 +485,7 @@
     var sc = spr.getContext("2d"), c = rgb.join(","), g = sc.createRadialGradient(32, 32, 0, 32, 32, 32);
     g.addColorStop(0, "rgba(" + c + ",1)"); g.addColorStop(.35, "rgba(" + c + ",.45)"); g.addColorStop(1, "rgba(" + c + ",0)");
     sc.fillStyle = g; sc.fillRect(0, 0, 64, 64);
-    var ps = [], t0 = performance.now(), last = t0, S = Math.max(W, H), cap = phone ? 420 : 900, per = smoke ? 2 : phone ? 12 : 22;
+    var ps = [], acc = 0, t0 = performance.now(), last = t0, S = Math.max(W, H), cap = phone ? 420 : 900, per = smoke ? 2 : phone ? 12 : 22;
     function rnd(a, b) { return a + Math.random() * (b - a); }
     function emit() {
       if (smoke) { var sa = -Math.PI / 2 + (Math.random() - .5) * 2.4; ps.push({ x: nx + rnd(-W * .16, W * .16), y: ny + rnd(-8, 8), vx: Math.cos(sa) * rnd(.02, .09) * S, vy: Math.sin(sa) * rnd(.02, .07) * S, m: true, s: rnd(44, 92), life: rnd(3, 5), age: 0, a: rnd(.07, .15) }); return; }
@@ -497,7 +497,10 @@
       if (gen !== fxGen) return;
       var dt = Math.min(.05, (now - last) / 1000), el = now - t0, i, p, k, u, f, s;
       last = now;
-      if (el < dur) for (i = 0; i < per && ps.length < cap; i++) emit();
+      if (el < dur) {
+        if (smoke) { acc += 11 * dt; while (acc >= 1) { acc--; emit(); } }   // time-based, so a fast display does not pile up and burn out to white
+        else for (i = 0; i < per && ps.length < cap; i++) emit();
+      }
       ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter";
       for (i = ps.length - 1; i >= 0; i--) {
         p = ps[i]; p.age += dt;
