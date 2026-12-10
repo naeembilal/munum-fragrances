@@ -128,4 +128,27 @@
     a.removeAttribute("data-soon"); a.href = "#contact"; a.onclick = openContact;
   }
   addContactLink();
+
+  /* ---- anonymous visit counts for the shop's conversion report ----
+     No cookies and nothing personal: a random id kept only for this tab, and the step reached. Off when the browser says Do Not Track. */
+  (function () {
+    if (navigator.doNotTrack === "1" || window.doNotTrack === "1") { window.munumTrack = function () {}; return; }
+    var sid; try { sid = sessionStorage.getItem("mf_sid"); } catch (e) {}
+    if (!sid) {
+      sid = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(12)), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+      try { sessionStorage.setItem("mf_sid", sid); } catch (e) {}
+    }
+    var sent = {};
+    function source() {
+      var q = new URLSearchParams(location.search).get("utm_source");
+      if (q) return q;
+      try { var h = new URL(document.referrer).hostname.replace(/^www\./, ""); return h && h !== location.hostname ? h : null; } catch (e) { return null; }
+    }
+    window.munumTrack = function (event) {
+      if (sent[event]) return; sent[event] = true;
+      var body = { sid: sid, event: event }; if (event === "visit") body.source = source();
+      fetch(API + "/api/track", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body), keepalive: true }).catch(function () {});
+    };
+    window.munumTrack("visit");
+  })();
 })();

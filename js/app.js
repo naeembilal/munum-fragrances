@@ -114,6 +114,7 @@
     if (next < 1) { delete cart[key]; } else { cart[key] = next; }
     cartError("");
     saveCart(); renderCart(); updateCount(true);
+    if (qty > 0 && window.munumTrack) window.munumTrack("add_to_cart");
     return true;
   }
   function remove(key) { delete cart[key]; cartError(""); saveCart(); renderCart(); updateCount(); }
@@ -709,6 +710,7 @@
     $("#cartDialog").close();
     oForm.hidden = false; $("#orderDone").hidden = true; orderError("");
     oDlg.showModal();
+    if (window.munumTrack) window.munumTrack("checkout_start");
   }
   // Turn the cart into [{sku, qty}] using the shop's own catalogue, so prices and stock are the shop's, not the browser's.
   function cartToItems(cat) {
