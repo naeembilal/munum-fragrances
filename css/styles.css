@@ -509,7 +509,7 @@ h1{line-height:.98}
 .cf-panel .btn{padding:.85rem 1.5rem}
 .sizes{display:flex;gap:.5rem;flex-wrap:wrap}
 .chip{min-height:44px;padding:.5rem 1rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font:600 .74rem/1 var(--sans);letter-spacing:.1em;cursor:pointer;display:inline-flex;align-items:center;gap:.45rem;transition:background .25s,color .25s,border-color .25s}
-.chip small{font:500 .7rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.chip small{font:500 .75rem/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;opacity:.85}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--ivory);border-color:var(--ink)}
 .chip:disabled{cursor:not-allowed;opacity:.62;border-style:dashed}
 .cf-panel .chip{border-color:var(--line-dark)}
@@ -557,7 +557,8 @@ h1{line-height:.98}
   .nav{position:fixed;inset:76px 0 auto 0;flex-direction:column;gap:0;background:rgba(14,13,12,.96);backdrop-filter:blur(16px);padding:.5rem 1.4rem 1.4rem;transform:translateY(-12px);opacity:0;visibility:hidden;transition:.35s var(--ease)}
   .nav.open{opacity:1;transform:none;visibility:visible}
   .nav a{padding:1.1rem 0;border-bottom:1px solid var(--line-dark);font-size:.85rem}
-  .hero{padding-top:92px;min-height:0;--w:clamp(150px,30vw,230px)}
+  .hero{padding-top:92px;padding-bottom:46px;min-height:0;--w:clamp(150px,30vw,230px)}
+  .cf-dot{width:40px;height:40px}
   .cf-nav{position:absolute;top:42%;width:42px;height:42px}
   .cf-nav:first-child{left:6px}
   .cf-nav:last-of-type{right:6px}
@@ -591,7 +592,9 @@ h1{line-height:.98}
   .cf-panel{min-height:0}
   .brand{padding:.5rem 0}
   .cf-dot{width:40px;height:40px}
-  .hero .eyebrow{letter-spacing:.18em;line-height:1.5;font-size:.7rem}
+  .hero .eyebrow{letter-spacing:.16em;line-height:1.5;font-size:.72rem;justify-content:center;text-align:center;text-wrap:balance}
+  .hero .eyebrow::before{display:none}
+  .cf-meta span:nth-child(3){display:none}
   .motif{opacity:.6}
   .cf-buy .btn{flex:1 1 40%}
   .brand-text small{display:none}
@@ -619,7 +622,7 @@ h1{line-height:.98}
 .reel-cap b{font:500 clamp(1.5rem,3vw,2rem)/1 var(--serif);color:var(--ivory)}
 .reel-cap span{font:500 .72rem/1.4 var(--sans);letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
 .reel-dots{position:absolute;left:1rem;bottom:.6rem;z-index:2;display:flex}
-.reel-dots button{width:34px;height:34px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
+.reel-dots button{width:40px;height:40px;border:0;padding:0;background:none;cursor:pointer;display:grid;place-items:center}
 .reel-dots button::before{content:"";width:18px;height:2px;background:rgba(255,255,255,.4);transition:background .3s,width .3s}
 .reel-dots button[aria-current=true]::before{background:var(--gold);width:26px}
 @media (max-width:760px){.film-grid{grid-template-columns:1fr}.reel{max-width:420px}}
