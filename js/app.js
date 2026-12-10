@@ -32,9 +32,6 @@
   function bxd(p) { return 'width="' + Math.round(900 * p.boxAspect) + '" height="900"'; }
   function btd(p) { return 'width="' + Math.round(800 * p.bottleAspect) + '" height="800"'; }
 
-  // Stylised hand (pinching, gold bangles) used in the unboxing sequence.
-  var HAND = '<svg viewBox="0 0 420 240" aria-hidden="true" focusable="false"><defs><linearGradient id="hsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d2ba"/><stop offset="1" stop-color="#d4a083"/></linearGradient><linearGradient id="hsk2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9bfa3"/><stop offset="1" stop-color="#cf9a7c"/></linearGradient><linearGradient id="hau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a8"/><stop offset=".5" stop-color="#d4af6a"/><stop offset="1" stop-color="#8f6a2a"/></linearGradient></defs><path d="M420 62 C360 62 300 70 262 82 L262 168 C300 176 360 180 420 180 Z" fill="url(#hsk)"/><path d="M268 76 C230 62 188 78 168 104 C152 126 160 156 196 168 C232 180 268 172 272 160 Z" fill="url(#hsk)"/><ellipse cx="188" cy="160" rx="26" ry="22" fill="url(#hsk2)"/><ellipse cx="222" cy="170" rx="27" ry="22" fill="url(#hsk2)"/><ellipse cx="254" cy="168" rx="24" ry="20" fill="url(#hsk2)"/><path d="M168 156 q20 14 40 4 M204 168 q20 12 42 2" stroke="#b98369" stroke-width="1.6" fill="none" opacity=".55"/><path d="M206 158 C164 162 104 154 70 142 C58 138 58 126 70 126 C104 130 164 128 204 136 C222 142 222 154 206 158Z" fill="url(#hsk2)"/><path d="M72 126 C104 130 164 128 204 136" stroke="#a9755c" stroke-width="1.4" fill="none" opacity=".6"/><path d="M216 98 C180 90 112 96 68 106 C56 110 56 121 68 122 C100 124 160 120 198 122 C222 122 232 106 216 98Z" fill="url(#hsk)"/><ellipse cx="66" cy="113" rx="9" ry="6" fill="#f6dfd6" opacity=".85"/><ellipse cx="282" cy="125" rx="9" ry="52" fill="none" stroke="url(#hau)" stroke-width="7"/><ellipse cx="304" cy="125" rx="8" ry="50" fill="none" stroke="url(#hau)" stroke-width="4"/><ellipse cx="150" cy="112" rx="5" ry="13" fill="none" stroke="url(#hau)" stroke-width="3.5"/></svg>';
-
   /* ---------------- toast ---------------- */
   // The toast is a manual popover so it renders in the top layer, above open <dialog>s.
   var toastEl = $("#toast"), toastT, toastHideT;
@@ -501,7 +498,7 @@
         if (smoke) { acc += 11 * dt; while (acc >= 1) { acc--; emit(); } }   // time-based, so a fast display does not pile up and burn out to white
         else for (i = 0; i < per && ps.length < cap; i++) emit();
       }
-      ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = "lighter";
+      ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = smoke ? "source-over" : "lighter";   // smoke must never add up to white
       for (i = ps.length - 1; i >= 0; i--) {
         p = ps[i]; p.age += dt;
         if (p.age >= p.life) { ps.splice(i, 1); continue; }
@@ -509,7 +506,7 @@
         p.vx *= k; p.vy = p.vy * k + (p.m ? -14 : 260) * dt;   // mist drifts up a touch, droplets fall
         p.x += p.vx * dt; p.y += p.vy * dt;
         u = p.age / p.life; f = Math.min(1, p.age / .12) * Math.pow(1 - u, 1.4);
-        ctx.globalAlpha = p.a * f;
+        ctx.globalAlpha = p.a * f * (smoke ? .55 : 1);
         if (p.m) { s = p.s * (1 + u * 2.6); ctx.drawImage(spr, p.x - s, p.y - s, s * 2, s * 2); }
         else { ctx.fillStyle = "rgb(255,244,214)"; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill(); }
       }
@@ -556,7 +553,7 @@
     var o = origin(), s0 = Math.min(1.3, o.h / hbx), home = "translate(" + (o.x - cx) + "px," + (o.y - cy) + "px) scale(" + s0 + ")";
     var sm = document.createElement("canvas"); sm.className = "fx-mist";
     st.style.cssText = "width:" + wbx + "px;height:" + hbx + "px;left:" + (cx - wbx / 2) + "px;top:" + (cy - hbx / 2) + "px;" + bv(p);
-    st.innerHTML = '<span class="fxplinth"></span><span class="fxtray"></span><span class="fxb"><img src="' + esc(p.bottle) + '" alt=""></span><img class="fxbox" src="' + esc(p.image) + '" alt=""><span class="fxhand">' + HAND + '</span>';
+    st.innerHTML = '<span class="fxplinth"></span><span class="fxtray"></span><span class="fxb"><img src="' + esc(p.bottle) + '" alt=""></span><img class="fxbox" src="' + esc(p.image) + '" alt="">';
     fx.insertBefore(cv, fx.firstChild); fx.insertBefore(sm, fx.firstChild); fx.insertBefore(veil, fx.firstChild); fx.appendChild(st);
     var bt = $(".fxb", st), box = $(".fxbox", st), tray = $(".fxtray", st), pl = $(".fxplinth", st), up = "translateY(-14%) scale(" + Math.max(1, Math.min(1.3, .85 / (p.bottleRatio * .82))).toFixed(3) + ")";
     veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1300, delay: wait + 9200, easing: "ease-in", fill: "forwards" });
@@ -566,13 +563,6 @@
       { opacity: 1, transform: "none" }], { duration: 1300, delay: wait, easing: E, fill: "both" });
     st.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.95)" }],
       { duration: 1100, delay: wait + 8600, easing: "ease-in", fill: "forwards" });
-    var hand = $(".fxhand", st), lift = hbx;   // a hand pinches the sleeve's edge, lifts it away with the box, then withdraws
-    hand.animate([{ opacity: 0, transform: "translateX(42%)" }, { opacity: 1, transform: "none" }], { duration: 650, delay: wait + 750, easing: "cubic-bezier(.2,.7,.2,1)", fill: "both" });
-    hand.animate([
-      { transform: "translateY(0)" },
-      { transform: "translateY(" + (-lift * .8).toFixed(1) + "px)", offset: .72 },
-      { transform: "translateY(" + (-lift * .96).toFixed(1) + "px)" }], { duration: 1500, delay: wait + 1300, easing: "cubic-bezier(.6,.05,.2,1)", fill: "both", composite: "add" });
-    hand.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, delay: wait + 2650, easing: "ease-in", fill: "forwards" });
     box.animate([   // the sleeve slides up off the tray
       { opacity: 1, transform: "none" },
       { opacity: 1, transform: "translateY(-80%)", offset: .72 },
