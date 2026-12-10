@@ -22,8 +22,18 @@
   }
   function grad(p) {
     var c = p.palette.colors;
-    return "--a1:" + c[0] + ";--a2:" + c[1] + ";--a3:" + c[2];
+    return "--a1:" + c[0] + ";--a2:" + c[1] + ";--a3:" + c[2] + ";" + bv(p);
   }
+  // Real proportions: box width/height, bottle width/height, bottle height as a share of box height.
+  function bv(p) {
+    return "--bxa:" + p.boxAspect + ";--ba:" + p.bottleAspect + ";--r:" + p.bottleRatio +
+      ";--bwp:" + (p.bottleRatio * p.bottleAspect / p.boxAspect).toFixed(4);
+  }
+  function bxd(p) { return 'width="' + Math.round(900 * p.boxAspect) + '" height="900"'; }
+  function btd(p) { return 'width="' + Math.round(800 * p.bottleAspect) + '" height="800"'; }
+
+  // Stylised hand (pinching, gold bangles) used in the unboxing sequence.
+  var HAND = '<svg viewBox="0 0 420 240" aria-hidden="true" focusable="false"><defs><linearGradient id="hsk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3d2ba"/><stop offset="1" stop-color="#d4a083"/></linearGradient><linearGradient id="hsk2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9bfa3"/><stop offset="1" stop-color="#cf9a7c"/></linearGradient><linearGradient id="hau" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6e2a8"/><stop offset=".5" stop-color="#d4af6a"/><stop offset="1" stop-color="#8f6a2a"/></linearGradient></defs><path d="M420 62 C360 62 300 70 262 82 L262 168 C300 176 360 180 420 180 Z" fill="url(#hsk)"/><path d="M268 76 C230 62 188 78 168 104 C152 126 160 156 196 168 C232 180 268 172 272 160 Z" fill="url(#hsk)"/><ellipse cx="188" cy="160" rx="26" ry="22" fill="url(#hsk2)"/><ellipse cx="222" cy="170" rx="27" ry="22" fill="url(#hsk2)"/><ellipse cx="254" cy="168" rx="24" ry="20" fill="url(#hsk2)"/><path d="M168 156 q20 14 40 4 M204 168 q20 12 42 2" stroke="#b98369" stroke-width="1.6" fill="none" opacity=".55"/><path d="M206 158 C164 162 104 154 70 142 C58 138 58 126 70 126 C104 130 164 128 204 136 C222 142 222 154 206 158Z" fill="url(#hsk2)"/><path d="M72 126 C104 130 164 128 204 136" stroke="#a9755c" stroke-width="1.4" fill="none" opacity=".6"/><path d="M216 98 C180 90 112 96 68 106 C56 110 56 121 68 122 C100 124 160 120 198 122 C222 122 232 106 216 98Z" fill="url(#hsk)"/><ellipse cx="66" cy="113" rx="9" ry="6" fill="#f6dfd6" opacity=".85"/><ellipse cx="282" cy="125" rx="9" ry="52" fill="none" stroke="url(#hau)" stroke-width="7"/><ellipse cx="304" cy="125" rx="8" ry="50" fill="none" stroke="url(#hau)" stroke-width="4"/><ellipse cx="150" cy="112" rx="5" ry="13" fill="none" stroke="url(#hau)" stroke-width="3.5"/></svg>';
 
   /* ---------------- toast ---------------- */
   // The toast is a manual popover so it renders in the top layer, above open <dialog>s.
@@ -150,13 +160,35 @@
     $$('.add[data-id="' + id + '"]').forEach(syncAddBtn);
   }
 
+  /* ---------------- "The look" reel: slow-zoom stills of each fragrance in its setting ---------------- */
+  function initReel() {
+    var reel = $("#reel"); if (!reel) return;
+    var P2 = P.filter(function (p) { return p.gallery; }), cur = 0, timer = null, still = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    reel.innerHTML = P2.map(function (p, i) {
+      return '<div class="rs' + (i ? "" : " on") + '"><img src="' + esc(p.gallery[0]) + '" alt="' + esc(p.name) + ' in its setting"' + (i ? ' loading="lazy"' : "") + ' width="720" height="960"></div>';
+    }).join("") + '<span class="reel-mark" aria-hidden="true">MUNUM</span><div class="reel-cap"><b id="reelName"></b><span id="reelFam"></span></div><div class="reel-dots">' +
+      P2.map(function (p, i) { return '<button type="button" aria-label="Show ' + esc(p.name) + '"></button>'; }).join("") + '</div>';
+    var slides = $$(".rs", reel), dots = $$(".reel-dots button", reel), more = $("#reelMore");
+    function show(i) {
+      cur = (i + P2.length) % P2.length;
+      slides.forEach(function (s, k) { s.classList.toggle("on", k === cur); });
+      dots.forEach(function (d, k) { d.setAttribute("aria-current", String(k === cur)); });
+      $("#reelName").textContent = P2[cur].name; $("#reelFam").textContent = P2[cur].family;
+      if (more) { more.dataset.open = P2[cur].id; more.textContent = "View " + P2[cur].name; }
+    }
+    function run(on) { clearInterval(timer); timer = null; if (on && !still) timer = setInterval(function () { show(cur + 1); }, 5200); }
+    dots.forEach(function (d, k) { d.addEventListener("click", function () { show(k); run(true); }); });
+    show(0);
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (en) { run(en[0].isIntersecting); }, { threshold: .35 }).observe(reel);
+  }
+
   function renderGrid() {
     $("#productGrid").innerHTML = P.map(function (p) {
       return '<article class="card reveal" style="' + grad(p) + '" data-id="' + p.id + '">' +
         '<button class="card-media" type="button" data-open="' + p.id + '" aria-label="View details for ' + esc(p.name) + '">' +
           '<span class="badge">' + esc(p.audience) + '</span>' +
-          '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' ' + esc(p.type.toLowerCase()) + ' box, ' + esc(p.palette.label.toLowerCase()) + '" width="562" height="832" loading="lazy">' +
-          '<span class="bt"><img src="' + esc(p.bottle) + '" alt="" width="420" height="600" loading="lazy"></span>' +
+          '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' ' + esc(p.type.toLowerCase()) + ' box, ' + esc(p.palette.label.toLowerCase()) + '" ' + bxd(p) + ' loading="lazy">' +
+          '<span class="bt"><img src="' + esc(p.bottle) + '" alt="" ' + btd(p) + ' loading="lazy"></span>' +
         '</button>' +
         '<div class="card-body">' +
           '<div class="card-top"><h3>' + esc(p.name) + '</h3>' +
@@ -180,11 +212,11 @@
     lastFocus = document.activeElement; pDlg.classList.remove("scrolled");
     var rows = [["Top", p.notes.top], ["Heart", p.notes.heart], ["Base", p.notes.base]];
     $("#productBody").innerHTML =
-      '<div class="pd" style="' + grad(p) + '">' +
+      '<div class="pd" style="' + grad(p) + (p.gallery ? ";--ls:url(../" + p.gallery[0] + ")" : "") + '">' +
         '<div class="pd-media">' + (p.video
           ? '<div class="pd-stack pd-vstack"><video class="pd-vid" muted playsinline preload="auto" poster="' + esc(p.poster || "") + '" src="' + esc(p.video) + '" aria-label="' + esc(p.name) + ' reveal film"></video></div>'
-          : '<div class="pd-stack"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' box" width="562" height="832">' +
-            '<span class="bt"><img src="' + esc(p.bottle) + '" alt="' + esc(p.name) + ' bottle" width="420" height="600"></span></div>') + '</div>' +
+          : '<div class="pd-stack"><img src="' + esc(p.image) + '" alt="' + esc(p.name) + ' box" ' + bxd(p) + '>' +
+            '<span class="bt"><img src="' + esc(p.bottle) + '" alt="' + esc(p.name) + ' bottle" ' + btd(p) + '></span></div>') + '</div>' +
         '<div class="pd-info">' +
           '<p class="pd-type">' + esc(p.type) + " &middot; " + esc(p.audience) + '</p>' +
           '<h2 id="pdName">' + esc(p.name) + '</h2>' +
@@ -193,6 +225,10 @@
           '<h4>Fragrance notes</h4><dl class="pyramid">' + rows.map(function (r) {
             return "<div><dt>" + r[0] + "</dt><dd>" + r[1].map(esc).join(", ") + "</dd></div>";
           }).join("") + '</dl>' +
+          (p.gallery ? '<h4>Gallery</h4><div class="gal" tabindex="0" aria-label="' + esc(p.name) + ' photo gallery">' + p.gallery.map(function (g, gi) {
+            return '<img src="' + esc(g) + '" alt="' + esc(p.name) + (gi === 0 ? " in its setting" : gi === 1 ? " bottle and box together" : " bottle on stone") + '" loading="lazy">';
+          }).join("") + '</div>' : '') +
+          (p.sheet ? '<h4>Fragrance sheet</h4><figure class="sheet"><img src="' + esc(p.sheet) + '" alt="' + esc(p.name) + ' fragrance sheet: main accords and fragrance pyramid" width="864" height="1152" loading="lazy"></figure>' : '') +
           '<h4>Wearing occasions</h4><ul class="occ">' + p.occasions.map(function (o) { return "<li>" + esc(o) + "</li>"; }).join("") + '</ul>' +
           '<p class="profile pd-tagline">' + esc(p.tagline) + '</p>' +
           '<h4>Ingredients</h4><p class="ingr">' + esc(p.ingredients) + '</p>' +
@@ -331,14 +367,14 @@
     var h = cf.n / 2;
     return ((i - cf.i + h) % cf.n + cf.n) % cf.n - h;
   }
-  function pal(p) { var c = p.palette.colors; return "--p1:" + c[0] + ";--p2:" + c[1] + ";--p3:" + c[2]; }
+  function pal(p) { var c = p.palette.colors; return "--p1:" + c[0] + ";--p2:" + c[1] + ";--p3:" + c[2] + ";" + bv(p); }
 
   function buildHero() {
     if (!stageEl) return;
     stageEl.innerHTML = P.map(function (p, i) {
       return '<button class="cf-item" type="button" data-i="' + i + '" style="' + pal(p) + '" aria-label="' + esc(p.name) + ", " + esc(p.audience) + '">' +
-        '<span class="cf-box"><img src="' + esc(p.image) + '" alt="" width="562" height="832" draggable="false"' + (i < 3 ? "" : ' loading="lazy"') + '></span>' +
-        '<span class="cf-bw"><span class="cf-bt"><img src="' + esc(p.bottle) + '" alt="" width="420" height="600" draggable="false"></span>' + '</span></button>';
+        '<span class="cf-box"><img src="' + esc(p.image) + '" alt="" ' + bxd(p) + ' draggable="false"' + (i < 3 ? "" : ' loading="lazy"') + '></span>' +
+        '<span class="cf-bw"><span class="cf-bt"><img src="' + esc(p.bottle) + '" alt="" ' + btd(p) + ' draggable="false"></span>' + '</span></button>';
     }).join("");
     dotsEl.innerHTML = P.map(function (p, i) {
       return '<button type="button" class="cf-dot" data-i="' + i + '" aria-label="Show ' + esc(p.name) + '"><span></span></button>';
@@ -513,13 +549,13 @@
       return;
     }
     // Drawer reveal: the box lifts to centre stage, its sleeve slides up and away, the bottle rises out of the tray onto a glass plinth, smoke curls, mist sprays.
-    var hbx = phone ? H * .26 : Math.min(H * .5, 520), wbx = hbx * 562 / 832;
+    var hbx = phone ? H * .26 : Math.min(H * .5, 520), wbx = hbx * p.boxAspect;
     var o = origin(), s0 = Math.min(1.3, o.h / hbx), home = "translate(" + (o.x - cx) + "px," + (o.y - cy) + "px) scale(" + s0 + ")";
     var sm = document.createElement("canvas"); sm.className = "fx-mist";
-    st.style.cssText = "width:" + wbx + "px;height:" + hbx + "px;left:" + (cx - wbx / 2) + "px;top:" + (cy - hbx / 2) + "px";
-    st.innerHTML = '<span class="fxplinth"></span><span class="fxtray"></span><span class="fxb"><img src="' + esc(p.bottle) + '" alt=""></span><img class="fxbox" src="' + esc(p.image) + '" alt="">';
+    st.style.cssText = "width:" + wbx + "px;height:" + hbx + "px;left:" + (cx - wbx / 2) + "px;top:" + (cy - hbx / 2) + "px;" + bv(p);
+    st.innerHTML = '<span class="fxplinth"></span><span class="fxtray"></span><span class="fxb"><img src="' + esc(p.bottle) + '" alt=""></span><img class="fxbox" src="' + esc(p.image) + '" alt=""><span class="fxhand">' + HAND + '</span>';
     fx.insertBefore(cv, fx.firstChild); fx.insertBefore(sm, fx.firstChild); fx.insertBefore(veil, fx.firstChild); fx.appendChild(st);
-    var bt = $(".fxb", st), box = $(".fxbox", st), tray = $(".fxtray", st), pl = $(".fxplinth", st), up = "translateY(-14%) scale(1.3)";
+    var bt = $(".fxb", st), box = $(".fxbox", st), tray = $(".fxtray", st), pl = $(".fxplinth", st), up = "translateY(-14%) scale(" + Math.max(1, Math.min(1.3, .85 / (p.bottleRatio * .82))).toFixed(3) + ")";
     veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1300, delay: wait + 9200, easing: "ease-in", fill: "forwards" });
     st.animate([   // the box lifts off the carousel to centre stage
       { opacity: 0, transform: home },
@@ -527,6 +563,13 @@
       { opacity: 1, transform: "none" }], { duration: 1300, delay: wait, easing: E, fill: "both" });
     st.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.95)" }],
       { duration: 1100, delay: wait + 8600, easing: "ease-in", fill: "forwards" });
+    var hand = $(".fxhand", st), lift = hbx;   // a hand pinches the sleeve's edge, lifts it away with the box, then withdraws
+    hand.animate([{ opacity: 0, transform: "translateX(42%)" }, { opacity: 1, transform: "none" }], { duration: 650, delay: wait + 750, easing: "cubic-bezier(.2,.7,.2,1)", fill: "both" });
+    hand.animate([
+      { transform: "translateY(0)" },
+      { transform: "translateY(" + (-lift * .8).toFixed(1) + "px)", offset: .72 },
+      { transform: "translateY(" + (-lift * .96).toFixed(1) + "px)" }], { duration: 1500, delay: wait + 1300, easing: "cubic-bezier(.6,.05,.2,1)", fill: "both", composite: "add" });
+    hand.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, delay: wait + 2650, easing: "ease-in", fill: "forwards" });
     box.animate([   // the sleeve slides up off the tray
       { opacity: 1, transform: "none" },
       { opacity: 1, transform: "translateY(-80%)", offset: .72 },
@@ -738,6 +781,6 @@
   if (waNum && waLink) { waLink.href = "https://wa.me/" + waNum; waLink.target = "_blank"; waLink.rel = "noopener"; }
   $("#footCaution p").textContent = B.caution.join(" ");
   loadCart();
-  renderGrid(); initHero(); renderStory(); renderFamilies(); renderReviews(); initNewsletter();
+  renderGrid(); initHero(); initReel(); renderStory(); renderFamilies(); renderReviews(); initNewsletter();
   renderCart(); updateCount(); observe();
 })();

@@ -37,13 +37,15 @@ window.BRAND = {
 
 /* 2. PRODUCTS  [SOURCE: PDF "Munum Perfumes boxes.pdf"] ------------------- */
 /* Sizes: each product lists its sizes. `price: null` or `available: false` shows
-   "Soon" and cannot be ordered. Prices are PLACEHOLDERS (priceIsPlaceholder: true)
-   and the UI labels them as such. Add a size (e.g. 30 ml) by adding a row; give a
-   product its own prices by replacing `sizes: SIZES()` with an explicit array.     */
-function SIZES() {
+   "Coming soon" and cannot be ordered. 50 ml prices are the client's final PKR prices
+   (Dec 2026); 100 ml is not on sale yet. Set `priceIsPlaceholder: true` on a size to
+   label it again. `image` = box front, `bottle` = cut-out. boxAspect / bottleAspect =
+   width / height of those files; bottleRatio = bottle height / box height, measured
+   from the client's own render of the two together, so they sit at true relative size. */
+function SIZES(price) {
   return [
-    { ml: 50,  label: "50 ML / 1.7 FL. OZ.",  price: 9500, priceIsPlaceholder: true, available: true },
-    { ml: 100, label: "100 ML / 3.4 FL. OZ.", price: null, priceIsPlaceholder: true, available: false }
+    { ml: 50,  label: "50 ML / 1.7 FL. OZ.",  price: price, priceIsPlaceholder: false, available: true },
+    { ml: 100, label: "100 ML / 3.4 FL. OZ.", price: null, priceIsPlaceholder: false, available: false }
   ];
 }
 /* `theme.motif` picks the animated backdrop in the hero (blossom, fruit, citrus,
@@ -54,8 +56,9 @@ window.PRODUCTS = [
     name: "She Rules",
     audience: "For Women",
     type: "EXTRAIT DE PARFUM",
-    sizes: SIZES(),
-    image: "assets/she-rules.jpg", bottle: "assets/bottles/she-rules.webp", theme: { motif: "blossom" },
+    sizes: SIZES(3499),
+    image: "assets/she-rules.webp", bottle: "assets/bottles/she-rules.webp", sheet: "assets/sheets/she-rules.webp", gallery: ["assets/gallery/she-rules-1.webp", "assets/gallery/she-rules-2.webp", "assets/gallery/she-rules-3.webp"],
+    boxAspect: 0.5878, bottleAspect: 0.6611, bottleRatio: 0.75, theme: { motif: "blossom" },
     // Packaging palette -> card accent (bg = gradient behind the box, ink = text on it)
     palette: { label: "Vivid red, orange & purple", colors: ["#E4352B", "#F7931E", "#6A2C91"] },
     family: "Floral Oriental",                // EDITORIAL (derived from notes)
@@ -76,8 +79,9 @@ window.PRODUCTS = [
     name: "Attrax",
     audience: "For Men",
     type: "EXTRAIT DE PARFUM",
-    sizes: SIZES(),
-    image: "assets/attrax.jpg", bottle: "assets/bottles/attrax.webp", theme: { motif: "waves" },
+    sizes: SIZES(2999),
+    image: "assets/attrax.webp", bottle: "assets/bottles/attrax.webp", sheet: "assets/sheets/attrax.webp", gallery: ["assets/gallery/attrax-1.webp", "assets/gallery/attrax-2.webp"],
+    boxAspect: 0.5756, bottleAspect: 0.4914, bottleRatio: 0.9, theme: { motif: "waves" },
     palette: { label: "Pale aqua", colors: ["#BFEAE4", "#7FD6D0", "#F6C58A"] },
     family: "Aquatic Spicy",
     families: ["aquatic", "woody", "citrus"],
@@ -97,8 +101,9 @@ window.PRODUCTS = [
     name: "Mavrix",
     audience: "For Men",
     type: "EXTRAIT DE PARFUM",
-    sizes: SIZES(),
-    image: "assets/mavrix.jpg", bottle: "assets/bottles/mavrix.webp", theme: { motif: "citrus" },
+    sizes: SIZES(3999),
+    image: "assets/mavrix.webp", bottle: "assets/bottles/mavrix.webp", sheet: "assets/sheets/mavrix.webp", gallery: ["assets/gallery/mavrix-1.webp", "assets/gallery/mavrix-2.webp", "assets/gallery/mavrix-3.webp"],
+    boxAspect: 0.6322, bottleAspect: 0.4156, bottleRatio: 0.79, theme: { motif: "citrus" },
     palette: { label: "Dark blue with gold trim", colors: ["#0F2152", "#1B3A86", "#E08A1E"] },
     family: "Citrus Woody",
     families: ["citrus", "woody"],
@@ -118,14 +123,15 @@ window.PRODUCTS = [
     name: "Axion",
     audience: "For Men",
     type: "EXTRAIT DE PARFUM",
-    sizes: SIZES(),
-    image: "assets/axion.jpg", bottle: "assets/bottles/axion.webp", theme: { motif: "waves" },
+    sizes: SIZES(3499),
+    image: "assets/axion.webp", bottle: "assets/bottles/axion.webp", sheet: "assets/sheets/axion.webp", gallery: ["assets/gallery/axion-1.webp", "assets/gallery/axion-2.webp", "assets/gallery/axion-3.webp"],
+    boxAspect: 0.6489, bottleAspect: 0.4041, bottleRatio: 0.95, theme: { motif: "waves" },
     palette: { label: "Black with neon yellow & blue", colors: ["#0B0B0F", "#C6E21B", "#1E78C8"] },
     family: "Aquatic Fresh",
     families: ["aquatic", "citrus", "woody"],
     mood: "Energised",
     // Text below is transcribed from the Axion box's back panel (photo from the client).
-    scentProfile: "An invigorating high-performance aquatic hybrid. Axion captures the fresh ocean breeze and crisp fig leaf of Infinite Aqua, seamlessly elevated by a dark cedarwood, mint, and incense backbone. Formulated at a refined 30% Extrait de Parfum strength, it delivers a magnetic fresh executive sillage built for all-day wear.",
+    scentProfile: "An invigorating high-performance aquatic hybrid. Axion captures the fresh ocean breeze and crisp fig leaf of Infinite Aqua, seamlessly elevated by a dark cedarwood, mint, and incense backbone. Formulated at a refined 25% Extrait de Parfum strength, it delivers a magnetic fresh executive sillage built for all-day wear.",
     notes: {
       top:   ["Ocean Breeze", "Crisp Fig Leaf", "Grapefruit", "Zesty Lemon", "Mint"],
       heart: ["Water Lily", "Lavender", "Nutmeg", "Pink Pepper", "Ginger"],
@@ -140,8 +146,9 @@ window.PRODUCTS = [
     name: "Vexus",
     audience: "For Men",
     type: "EXTRAIT DE PARFUM",
-    sizes: SIZES(),
-    image: "assets/vexus.jpg", bottle: "assets/bottles/vexus.webp", theme: { motif: "smoke" },
+    sizes: SIZES(3999),
+    image: "assets/vexus.webp", bottle: "assets/bottles/vexus.webp", sheet: "assets/sheets/vexus.webp", gallery: ["assets/gallery/vexus-1.webp", "assets/gallery/vexus-2.webp", "assets/gallery/vexus-3.webp"],
+    boxAspect: 0.6244, bottleAspect: 0.7134, bottleRatio: 0.8, theme: { motif: "smoke" },
     palette: { label: "Black with vivid blue & purple", colors: ["#0A0A12", "#2F4BFF", "#8B2FE0"] },
     family: "Smoky Oriental",
     families: ["oriental", "woody"],
@@ -161,8 +168,9 @@ window.PRODUCTS = [
     name: "So What",
     audience: "For Women",
     type: "EXTRAIT DE PARFUM",
-    sizes: SIZES(),
-    image: "assets/so-what.jpg", bottle: "assets/bottles/so-what.webp", theme: { motif: "fruit" },
+    sizes: SIZES(2999),
+    image: "assets/so-what.webp", bottle: "assets/bottles/so-what.webp", sheet: "assets/sheets/so-what.webp", gallery: ["assets/gallery/so-what-1.webp", "assets/gallery/so-what-2.webp", "assets/gallery/so-what-3.webp"],
+    boxAspect: 0.6, bottleAspect: 0.6969, bottleRatio: 0.69, theme: { motif: "fruit" },
     palette: { label: "Candy pink & magenta", colors: ["#F4C6DD", "#C2185B", "#E8A3C8"] },
     family: "Fruity Floral",
     families: ["floral", "oriental", "citrus"],
