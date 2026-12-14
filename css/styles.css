@@ -746,3 +746,6 @@ h1{line-height:.98}
 .news-form.optin .fine{margin:0}
 .pay-note{margin:.9rem 0 0;font-size:.88rem;color:var(--muted)}
 #productDialog .pay-note{color:var(--muted-dark)}
+
+/* placeholders that hold the hero's space until the script renders it */
+.cf-ghost{visibility:hidden;animation:none;pointer-events:none}

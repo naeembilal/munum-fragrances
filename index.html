@@ -24,11 +24,11 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
 <link rel="preload" href="assets/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=20261214i">
-<link rel="preload" href="js/app.js?v=20261214i" as="script">
+<link rel="stylesheet" href="css/styles.css?v=20261214j">
+<link rel="preload" href="js/app.js?v=20261214j" as="script">
 <script>/* start the content downloads now, in parallel with the stylesheet; js/data.js picks these up */window.__pre={};["settings","site","products","families","pages"].forEach(function(n){window.__pre[n]=fetch("content/"+n+".json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(n+".json: HTTP "+r.status);return r.json()}).catch(function(e){if(n==="pages")return{pages:[]};throw e})});</script>
 <script type="application/ld+json" id="ldData">{"@context":"https://schema.org","@type":"Organization","name":"Munum Fragrances","url":"https://naeembilal.github.io/munum-fragrances/","logo":"https://naeembilal.github.io/munum-fragrances/assets/logo-mark.png"}</script>
-<script src="js/data.js?v=20261214i" defer></script>
+<script src="js/data.js?v=20261214j" defer></script>
 </head>
 <body>
 <a class="skip" href="#collection">Skip to the collection</a>
@@ -74,8 +74,15 @@
       <div class="cf-stage" id="cfStage"></div>
       <button class="cf-nav" type="button" id="cfNext" aria-label="Next fragrance"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 4l8 8-8 8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
-    <div class="cf-dots" id="cfDots"></div>
-    <div class="cf-panel" id="cfPanel"></div>
+    <!-- invisible stand-ins, same classes as the real content, so the hero does not jump when the script fills them in -->
+    <div class="cf-dots cf-ghost" id="cfDots" aria-hidden="true"><span class="cf-dot"></span></div>
+    <div class="cf-panel cf-ghost" id="cfPanel" aria-hidden="true">
+      <p class="cf-meta"><span>&nbsp;</span></p>
+      <p class="cf-name">&nbsp;</p>
+      <p class="cf-tag">&nbsp;</p>
+      <div class="sizes"><span class="chip">50 ml</span></div>
+      <div class="cf-buy"><span class="price">&nbsp;</span><span class="btn btn-gold">Add to cart</span></div>
+    </div>
     <p class="vh" id="cfStatus" aria-live="polite"></p>
   </div>
 </section>
