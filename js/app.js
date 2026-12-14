@@ -968,6 +968,11 @@
   $("#yr").textContent = new Date().getFullYear();
   // Footer WhatsApp icon opens a chat when a number is configured.
   var waNum = String(B.whatsappNumber || "").replace(/\D/g, ""), waLink = $('.social a[aria-label="WhatsApp"]');
+  var fc = $("#footContact");   // the number, in plain sight, for people who would rather call or message from a phone
+  if (fc && waNum) {
+    var shown = /^92\d{10}$/.test(waNum) ? "0" + waNum.slice(2, 5) + " " + waNum.slice(5) : "+" + waNum;
+    fc.innerHTML = 'WhatsApp <a href="https://wa.me/' + esc(waNum) + '" target="_blank" rel="noopener">' + esc(shown) + "</a>"; fc.hidden = false;
+  }
   if (waNum && waLink) { waLink.href = "https://wa.me/" + waNum; waLink.target = "_blank"; waLink.rel = "noopener"; waLink.removeAttribute("data-soon"); }
   $("#footCaution p").textContent = B.caution.join(" ");
   loadCart();
