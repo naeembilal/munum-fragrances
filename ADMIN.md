@@ -1,6 +1,6 @@
 # Munum admin panel
 
-Everything on the site is edited at **https://naeembilal.github.io/munum-fragrances/admin/**
+Everything on the site is edited at **https://munumfragrances.com/admin/**
 (Sveltia CMS). Each save is a commit to this repo and the live site updates in about a minute.
 
 ## What you can edit
