@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://naeembilal.github.io/munum-fragrances/sitemap.xml
+Sitemap: https://munumfragrances.com/sitemap.xml
