@@ -251,6 +251,7 @@
           '<h4>' + esc(L.size) + '</h4>' + sizeChips(p) +
           '<div class="pd-buy">' + priceHTML(p) + '<button class="btn btn-line" type="button" data-fx-replay>' + esc(L.spritz) + '</button>' +
             '<button class="btn btn-ink add" type="button" data-id="' + p.id + '">' + esc(L.addToCart) + '</button></div>' +
+          (B.paymentNote ? '<p class="pay-note">' + esc(B.paymentNote) + '</p>' : '') +
         '</div></div>';
     $$(".add", pDlg).forEach(syncAddBtn);
     if (!pDlg.open) pDlg.showModal();
@@ -286,6 +287,7 @@
     $("#cartSubtotal").textContent = money(sub);
     $("#cartPriceNote").hidden = !ph;
     var dn = $("#cartDeliveryNote"); dn.textContent = B.deliveryNote || ""; dn.hidden = !B.deliveryNote;
+    var pn = $("#cartPayNote"); pn.textContent = B.paymentNote || ""; pn.hidden = !B.paymentNote;
     $("#checkoutBtn").disabled = !ids.length;
     $("#clearCart").hidden = !ids.length;
   }
@@ -455,7 +457,15 @@
     Array.prototype.forEach.call(document.querySelectorAll('a[href="' + sel + '"]'), function (a) { a.hidden = true; });
   }
   function initNewsletter() {
-    if (!B.orderApiUrl && !B.newsletterEndpoint) { hideSection("#newsletter"); return; }   // nowhere to send sign-ups yet
+    if (!B.orderApiUrl && !B.newsletterEndpoint) {   // nowhere to send e-mail sign-ups: offer a WhatsApp opt-in if it is configured, else hide the section
+      var optNum = String(B.whatsappNumber || "").replace(/\D/g, ""), optMsg = String(B.whatsappOptIn || "").trim();
+      if (!optNum || !optMsg) { hideSection("#newsletter"); return; }
+      var nf = $("#newsForm"), ns = $("#newsletter .sec-sub");
+      if (ns) ns.textContent = "New releases and private offers, straight to WhatsApp. No noise.";
+      nf.outerHTML = '<div class="news-form optin"><a class="btn btn-ink" id="optinBtn" href="https://wa.me/' + esc(optNum) + "?text=" + encodeURIComponent(optMsg) +
+        '" target="_blank" rel="noopener">Join on WhatsApp</a><p class="fine">One tap opens WhatsApp with the message ready to send. Reply STOP at any time.</p></div>';
+      return;
+    }
     var form = $("#newsForm"), input = $("#newsEmail"), msg = $("#newsMsg"), btn = $("#newsSubmit");
     var re = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     function say(t, kind) {
@@ -1036,7 +1046,7 @@
     var ex = $("#footExplore");
     if (ex && f.explore) {
       ex.innerHTML = "<h3>" + rich(f.exploreTitle || "Explore") + "</h3>" + f.explore.filter(function (x) {   // skip links to sections that are switched off
-        return !((x.url === "#reviews" && !PH.reviews.length) || (x.url === "#newsletter" && !B.orderApiUrl && !B.newsletterEndpoint));
+        return !((x.url === "#reviews" && !PH.reviews.length) || (x.url === "#newsletter" && !B.orderApiUrl && !B.newsletterEndpoint && !(B.whatsappOptIn && B.whatsappNumber)));
       }).map(function (x) {
         return '<a href="' + esc(x.url || "#") + '">' + esc(x.label) + "</a>";
       }).join("");
