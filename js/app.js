@@ -919,7 +919,7 @@
   $("#yr").textContent = new Date().getFullYear();
   // Footer WhatsApp icon opens a chat when a number is configured.
   var waNum = String(B.whatsappNumber || "").replace(/\D/g, ""), waLink = $('.social a[aria-label="WhatsApp"]');
-  if (waNum && waLink) { waLink.href = "https://wa.me/" + waNum; waLink.target = "_blank"; waLink.rel = "noopener"; }
+  if (waNum && waLink) { waLink.href = "https://wa.me/" + waNum; waLink.target = "_blank"; waLink.rel = "noopener"; waLink.removeAttribute("data-soon"); }
   $("#footCaution p").textContent = B.caution.join(" ");
   loadCart();
   renderGrid(); initHero(); initReel(); renderStory(); renderFamilies(); renderReviews(); initNewsletter();
