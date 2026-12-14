@@ -740,3 +740,9 @@ h1{line-height:.98}
   body.has-sticky .toast{bottom:92px}
 }
 @keyframes stickyIn{from{transform:translateY(100%)}to{transform:none}}
+
+/* ---- WhatsApp opt-in and payment note ---- */
+.news-form.optin{display:flex;flex-direction:column;align-items:flex-start;gap:.9rem}
+.news-form.optin .fine{margin:0}
+.pay-note{margin:.9rem 0 0;font-size:.88rem;color:var(--muted)}
+#productDialog .pay-note{color:var(--muted-dark)}

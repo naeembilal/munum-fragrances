@@ -17,6 +17,8 @@
     "For external use only."
   ],
   "deliveryNote": "Delivery charges and payment are confirmed with you on WhatsApp.",
+  "paymentNote": "",
+  "whatsappOptIn": "Hello Munum, please add me to your updates list.",
   "gaMeasurementId": "",
   "metaPixelId": ""
 }

@@ -24,11 +24,11 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
 <link rel="preload" href="assets/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=20261214h">
-<link rel="preload" href="js/app.js?v=20261214h" as="script">
+<link rel="stylesheet" href="css/styles.css?v=20261214i">
+<link rel="preload" href="js/app.js?v=20261214i" as="script">
 <script>/* start the content downloads now, in parallel with the stylesheet; js/data.js picks these up */window.__pre={};["settings","site","products","families","pages"].forEach(function(n){window.__pre[n]=fetch("content/"+n+".json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(n+".json: HTTP "+r.status);return r.json()}).catch(function(e){if(n==="pages")return{pages:[]};throw e})});</script>
 <script type="application/ld+json" id="ldData">{"@context":"https://schema.org","@type":"Organization","name":"Munum Fragrances","url":"https://naeembilal.github.io/munum-fragrances/","logo":"https://naeembilal.github.io/munum-fragrances/assets/logo-mark.png"}</script>
-<script src="js/data.js?v=20261214h" defer></script>
+<script src="js/data.js?v=20261214i" defer></script>
 </head>
 <body>
 <a class="skip" href="#collection">Skip to the collection</a>
@@ -250,6 +250,7 @@
   <div class="drawer-foot">
     <div class="subtotal"><span data-c="ui.subtotal">Subtotal</span><b id="cartSubtotal">PKR 0</b></div>
     <p class="fine" id="cartDeliveryNote" hidden></p>
+    <p class="fine" id="cartPayNote" hidden></p>
     <p class="fine" id="cartPriceNote" data-c="ui.placeholderPrices" hidden>Includes placeholder prices.</p>
     <button class="btn btn-gold block" type="button" id="checkoutBtn" data-c="ui.checkout">Order on WhatsApp</button>
     <button class="link" type="button" id="clearCart" data-c="ui.clearCart">Clear cart</button>

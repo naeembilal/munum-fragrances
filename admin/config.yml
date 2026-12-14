@@ -324,6 +324,8 @@ collections:
           - { label: "Shop admin address for online orders (leave empty to keep ordering on WhatsApp)", name: orderApiUrl, widget: string, required: false, pattern: ['^(https?://\S+)?$', "Full address starting with https://"] }
           - { label: Shipping note, name: shipping, widget: string, required: false }
           - { label: "Delivery note shown in the cart (leave empty to hide)", name: deliveryNote, widget: string, required: false }
+          - { label: "Payment note, e.g. Cash on delivery available (shown in the cart and product details; leave empty to hide)", name: paymentNote, widget: string, required: false }
+          - { label: "WhatsApp updates sign-up: message customers send (leave empty to hide the section when there is no e-mail sign-up)", name: whatsappOptIn, widget: string, required: false }
           - { label: "Google Analytics ID (G-XXXXXXX, leave empty for none)", name: gaMeasurementId, widget: string, required: false, pattern: ['^(G-[A-Z0-9]{4,})?$', "Looks like G-ABC123XYZ"] }
           - { label: "Meta (Facebook) Pixel ID, digits only (leave empty for none)", name: metaPixelId, widget: string, required: false, pattern: ['^(\d{6,20})?$', "Digits only"] }
           - { label: Caution lines, name: caution, widget: list, field: { label: Line, name: line, widget: string } }
