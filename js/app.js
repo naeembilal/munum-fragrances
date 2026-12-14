@@ -513,6 +513,7 @@
         '<span class="cf-box"><img src="' + esc(p.image) + '" alt="" ' + bxd(p) + ' draggable="false"' + (i < 3 ? "" : ' loading="lazy"') + '></span>' +
         '<span class="cf-bw"><span class="cf-bt"><img src="' + esc(p.bottle) + '" alt="" ' + btd(p) + ' draggable="false"></span>' + '</span></button>';
     }).join("");
+    dotsEl.classList.remove("cf-ghost"); dotsEl.removeAttribute("aria-hidden");
     dotsEl.innerHTML = P.map(function (p, i) {
       return '<button type="button" class="cf-dot" data-i="' + i + '" aria-label="Show ' + esc(p.name) + '"><span></span></button>';
     }).join("");
@@ -533,6 +534,7 @@
 
   function panel() {
     var p = P[cf.i];
+    panelEl.classList.remove("cf-ghost"); panelEl.removeAttribute("aria-hidden");
     panelEl.innerHTML =
       '<p class="cf-meta"><span>' + esc(p.audience) + '</span><span>' + esc(p.family) + '</span><span>' + esc(p.mood) + '</span></p>' +
       '<h2 class="cf-name">' + esc(p.name) + '</h2>' +
