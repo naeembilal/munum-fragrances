@@ -141,6 +141,7 @@
     cartBtn.setAttribute("aria-label", "Open cart, " + n + (n === 1 ? " item" : " items"));
     if (bump) { cartCount.classList.remove("bump"); void cartCount.offsetWidth; cartCount.classList.add("bump"); }
     $$(".add").forEach(syncAddBtn);
+    syncSticky();
   }
 
   /* ---------------- product cards ---------------- */
@@ -303,6 +304,90 @@
   }
   pageDlg.addEventListener("close", function () { if (lastFocus && lastFocus.focus) lastFocus.focus(); });
   function openCart() { cartError(""); renderCart(); if (!cDlg.open) cDlg.showModal(); }
+
+  /* ---------------- scent finder: three questions, one match ---------------- */
+  var qDlg = $("#quizDialog"), qAns = [];
+  var QUIZ_WHEN = [
+    { id: "work", label: "Work & meetings", sub: "Boardroom, client days", kw: ["boardroom", "executive", "professional", "meeting"] },
+    { id: "night", label: "Evenings & nights out", sub: "Dinners, dates, events", kw: ["evening", "night", "date", "clubbing", "vip", "gala", "seduction"] },
+    { id: "day", label: "Everyday & active", sub: "Daily wear, gym, hangouts", kw: ["daily", "gym", "athletic", "daytime", "hangout", "content", "casual"] }
+  ];
+  function quizSteps() {
+    return [
+      { title: "Who is it for?", opts: [{ v: "women", l: "For her" }, { v: "men", l: "For him" }, { v: "all", l: "Show me everything" }] },
+      { title: "Pick a mood.", opts: F.map(function (f) { return { v: f.id, l: f.mood, s: f.name }; }) },
+      { title: "Where will you wear it most?", opts: QUIZ_WHEN.map(function (w) { return { v: w.id, l: w.label, s: w.sub }; }) }
+    ];
+  }
+  function quizRank() {
+    var aud = qAns[0], mood = qAns[1], when = QUIZ_WHEN.filter(function (w) { return w.id === qAns[2]; })[0];
+    return P.map(function (p, i) {
+      var mine = aud === "women" ? /women/i.test(p.audience || "") : /\bmen\b/i.test(p.audience || "");
+      if (aud !== "all" && !mine) return null;
+      if (!orderable(curSize(p))) return null;
+      var k = (p.families || []).indexOf(mood), moodHit = k > -1;
+      var hits = when ? (p.occasions || []).filter(function (o) { return when.kw.some(function (w) { return o.toLowerCase().indexOf(w) > -1; }); }).length : 0;
+      return { p: p, i: i, moodHit: moodHit, whenHit: hits > 0, score: (moodHit ? Math.max(1, 3 - k) : 0) + Math.min(hits, 2) * 2 };
+    }).filter(Boolean).sort(function (a, b) { return b.score - a.score || a.i - b.i; });
+  }
+  function renderQuiz() {
+    var steps = quizSteps(), n = qAns.length, body = $("#quizBody");
+    if (n < steps.length) {
+      $("#quizStep").textContent = "Question " + (n + 1) + " of " + steps.length;
+      $("#quizTitle").textContent = steps[n].title;
+      body.innerHTML = '<div class="quiz-opts">' + steps[n].opts.map(function (o) {
+        return '<button type="button" class="quiz-opt" data-quiz-pick="' + esc(o.v) + '"><b>' + esc(o.l) + "</b>" + (o.s ? "<small>" + esc(o.s) + "</small>" : "") + "</button>";
+      }).join("") + "</div>" + (n ? '<button type="button" class="link-more" data-quiz-back>Back</button>' : "");
+    } else {
+      var r = quizRank(), top = r[0];
+      $("#quizStep").textContent = "Your match";
+      $("#quizTitle").textContent = top ? top.p.name : "No match yet";
+      if (!top) { body.innerHTML = '<p>Nothing is available to order right now.</p>'; }
+      else {
+        var p = top.p, fam = F.filter(function (f) { return f.id === qAns[1]; })[0], when = QUIZ_WHEN.filter(function (w) { return w.id === qAns[2]; })[0], why = [];
+        if (top.moodHit && fam) why.push((/^[aeiou]/i.test(fam.name) ? "an " : "a ") + fam.name.toLowerCase() + " scent (" + fam.mood.toLowerCase() + ")");
+        if (top.whenHit && when) why.push("made for " + when.label.toLowerCase());
+        body.innerHTML =
+          '<div class="quiz-result" style="' + grad(p) + '">' +
+            '<img class="qr-img" src="' + esc(p.bottle) + '" alt="' + esc(p.name) + ' bottle" ' + btd(p) + ">" +
+            "<div>" +
+              '<p class="qr-fam">' + esc(p.family) + " &middot; " + esc(p.type) + "</p>" +
+              '<p class="qr-tag">' + esc(p.tagline) + "</p>" +
+              (why.length ? '<p class="qr-why">Why: ' + esc(why.join(", ")) + ".</p>" : '<p class="qr-why">The closest fit in the collection.</p>') +
+              '<div class="card-foot">' + priceHTML(p) + '<button class="btn add" type="button" data-id="' + p.id + '">' + esc(L.addToCart) + "</button></div>" +
+              '<button class="link-more" type="button" data-open="' + p.id + '">' + esc(L.viewNotes) + "</button>" +
+            "</div></div>" +
+          (r.length > 1 ? '<p class="qr-also">Also consider: ' + r.slice(1, 3).map(function (x) { return '<button type="button" data-open="' + x.p.id + '">' + esc(x.p.name) + "</button>"; }).join(", ") + "</p>" : "") +
+          '<button type="button" class="link-more" data-quiz-restart>Start again</button>';
+        $$(".add", body).forEach(syncAddBtn);
+      }
+    }
+    $("#quizTitle").focus();
+  }
+  function openQuiz() { qAns = []; lastFocus = document.activeElement; renderQuiz(); if (!qDlg.open) qDlg.showModal(); $("#quizTitle").focus(); }
+  qDlg.addEventListener("close", function () { if (lastFocus && lastFocus.focus) lastFocus.focus(); });
+
+  /* ---------------- sticky bar on phones: cart summary or the scent finder, plus a WhatsApp shortcut ---------------- */
+  var sticky = $("#stickyCta"), stMain = $("#stickyMain"), stHeroOut = false, stFootIn = false;
+  function syncSticky() {
+    if (!sticky) return;
+    var n = count();
+    stMain.textContent = n ? "View cart · " + n + " · " + money(cartValue()) : "Find my scent";
+    sticky.hidden = !(stHeroOut && !stFootIn);
+    document.body.classList.toggle("has-sticky", !sticky.hidden);
+  }
+  function initSticky() {
+    if (!sticky) return;
+    var num = String(B.whatsappNumber || "").replace(/\D/g, ""), wa = $("#stickyWa");
+    if (num) { wa.href = "https://wa.me/" + num; wa.hidden = false; }
+    stMain.addEventListener("click", function () { if (count()) openCart(); else openQuiz(); });
+    if ("IntersectionObserver" in window) {
+      var hero = $(".hero"), foot = $(".site-footer");
+      if (hero) new IntersectionObserver(function (en) { stHeroOut = !en[0].isIntersecting; syncSticky(); }).observe(hero);
+      if (foot) new IntersectionObserver(function (en) { stFootIn = en[0].isIntersecting; syncSticky(); }).observe(foot);
+    } else { stHeroOut = true; }
+    syncSticky();
+  }
 
   /* ---------------- scent families ---------------- */
   function renderFamilies() {
@@ -736,6 +821,10 @@
       var id = t.dataset.dec; if ((cart[id] || 0) <= 1) remove(id); else add(id, -1); return;
     }
     if ((t = e.target.closest("[data-rm]"))) { remove(t.dataset.rm); return; }
+    if (e.target.closest("[data-quiz]")) { openQuiz(); return; }
+    if ((t = e.target.closest("[data-quiz-pick]"))) { qAns.push(t.dataset.quizPick); renderQuiz(); return; }
+    if (e.target.closest("[data-quiz-back]")) { qAns.pop(); renderQuiz(); return; }
+    if (e.target.closest("[data-quiz-restart]")) { qAns = []; renderQuiz(); return; }
     if (e.target.closest("[data-close]")) { clearFx(); e.target.closest("dialog").close(); return; }
     if (e.target.tagName === "DIALOG") { clearFx(); e.target.close(); return; }   // backdrop click
     var pl = e.target.closest("[data-page]");
@@ -977,5 +1066,5 @@
   $("#footCaution p").textContent = B.caution.join(" ");
   loadCart();
   renderGrid(); initHero(); initReel(); renderStory(); renderFamilies(); renderReviews(); initNewsletter();
-  renderCart(); updateCount(); observe();
+  renderCart(); updateCount(); observe(); initSticky();
 })();
