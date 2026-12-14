@@ -18,6 +18,7 @@
   var FILES = ["settings", "site", "products", "families"];
 
   function get(name) {
+    if (window.__pre && window.__pre[name]) return window.__pre[name];   // started early by a script in index.html
     // no-cache = always revalidate, so an edit shows up on the next visit
     return fetch("content/" + name + ".json", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error(name + ".json: HTTP " + r.status);
@@ -62,10 +63,26 @@
       var el = document.querySelector(m[0]);
       if (el && m[1]) el.setAttribute("content", m[1]);
     });
+    /* Structured data for search engines, built from the live content so it never drifts from the page. */
+    try {
+      var abs = function (u) { return new URL(u, document.baseURI).href; }, home = abs("."), cur = settings.currency || "PKR";
+      var social = ((site.footer && site.footer.social) || []).map(function (x) { return x.url; }).filter(Boolean);
+      var org = { "@type": "Organization", "@id": home + "#org", name: settings.name || "Munum Fragrances", url: home, logo: abs("assets/logo-mark.png") };
+      if (social.length) org.sameAs = social;
+      if (settings.whatsappNumber) org.contactPoint = { "@type": "ContactPoint", telephone: "+" + settings.whatsappNumber, contactType: "customer service" };
+      var items = d[2].products.map(function (p) {
+        var sizes = (p.sizes || []).filter(function (z) { return z.available && z.price; });
+        if (!sizes.length) return null;
+        return { "@type": "Product", name: p.name, description: p.tagline + ". " + p.type.charAt(0) + p.type.slice(1).toLowerCase() + ", " + p.audience.toLowerCase() + ".", sku: p.id, image: abs(p.image), brand: { "@id": home + "#org" }, category: p.family,
+          offers: sizes.map(function (z) { return { "@type": "Offer", name: z.ml + " ml", price: z.price, priceCurrency: cur, availability: "https://schema.org/InStock", itemCondition: "https://schema.org/NewCondition", url: home + "#collection" }; }) };
+      }).filter(Boolean);
+      var tag = document.getElementById("ldData");
+      if (tag) tag.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": [org].concat(items) });
+    } catch (e) { /* structured data is optional */ }
     var s = document.createElement("script");
-    s.src = "js/app.js?v=20261214b";
+    s.src = "js/app.js?v=20261214c";
     // Shop-admin features (menus, banners, redirects, contact form) load after the page is ready, and only matter when orderApiUrl is set.
-    if (settings.orderApiUrl) s.onload = function () { var x = document.createElement("script"); x.src = "js/shop.js?v=20261214b"; x.onload = function () { var y = document.createElement("script"); y.src = "js/shop-extras.js?v=20261214b"; document.body.appendChild(y); }; document.body.appendChild(x); };
+    if (settings.orderApiUrl) s.onload = function () { var x = document.createElement("script"); x.src = "js/shop.js?v=20261214c"; x.onload = function () { var y = document.createElement("script"); y.src = "js/shop-extras.js?v=20261214c"; document.body.appendChild(y); }; document.body.appendChild(x); };
     document.body.appendChild(s);
   }).catch(fail);
 })();
