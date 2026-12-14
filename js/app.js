@@ -102,6 +102,18 @@
     el.textContent = msg; el.hidden = !msg;
   }
 
+  /* Third-party analytics (Google Analytics / Meta Pixel): a no-op unless data.js loaded one from the IDs in settings.json. */
+  function track(ev, o) {
+    try {
+      if (window.gtag && o.ga) window.gtag("event", ev, o.ga);
+      if (window.fbq && o.fb) window.fbq("track", o.fb, o.fbp || {});
+    } catch (e) { /* analytics must never break the shop */ }
+  }
+  function curCode() { return "PKR"; }
+  function cartValue() {
+    var v = 0; Object.keys(cart).forEach(function (k) { var it = parseKey(k); if (it) v += it.s.price * cart[k]; }); return v;
+  }
+
   function add(key, qty) {
     var it = parseKey(key);
     if (!it) { toast(L.unavailable, true); return false; }
@@ -115,6 +127,8 @@
     cartError("");
     saveCart(); renderCart(); updateCount(true);
     if (qty > 0 && window.munumTrack) window.munumTrack("add_to_cart");
+    if (qty > 0) track("add_to_cart", { ga: { currency: curCode(), value: it.s.price * qty, items: [{ item_id: it.p.id, item_name: it.p.name, item_variant: it.s.ml + " ml", price: it.s.price, quantity: qty }] },
+      fb: "AddToCart", fbp: { content_ids: [it.p.id], content_name: it.p.name, value: it.s.price * qty, currency: curCode() } });
     return true;
   }
   function remove(key) { delete cart[key]; cartError(""); saveCart(); renderCart(); updateCount(); }
@@ -137,7 +151,8 @@
   function priceHTML(p) { return '<span class="price" data-price-for="' + p.id + '">' + priceInner(p) + "</span>"; }
   function sizeChips(p) {
     var cur = curSize(p).ml;
-    return '<div class="sizes" role="group" aria-label="Size for ' + esc(p.name) + '">' + p.sizes.map(function (s) {
+    var shown = p.sizes.filter(orderable); if (!shown.length) shown = p.sizes;   // sizes not on sale yet stay out of sight
+    return '<div class="sizes" role="group" aria-label="Size for ' + esc(p.name) + '">' + shown.map(function (s) {
       var ok = orderable(s);
       return '<button class="chip" type="button" data-size="' + p.id + '" data-ml="' + s.ml + '" aria-pressed="' + (s.ml === cur) + '"' + (ok ? "" : " disabled") + ">" +
         s.ml + " ml" + (ok ? "" : "<small>" + esc(L.soon) + "</small>") + "</button>";
@@ -241,6 +256,9 @@
     $("#productBody").scrollTop = 0;
     pdCur = p; revealDialog(p, 0);
     document.dispatchEvent(new CustomEvent("munum:product", { detail: { id: p.id } }));
+    var vs = curSize(p);
+    track("view_item", { ga: { currency: curCode(), value: vs.price, items: [{ item_id: p.id, item_name: p.name, price: vs.price }] },
+      fb: "ViewContent", fbp: { content_ids: [p.id], content_name: p.name, value: vs.price, currency: curCode() } });
   }
   window.munumOpenProduct = openProduct;
 
@@ -266,9 +284,24 @@
     }
     $("#cartSubtotal").textContent = money(sub);
     $("#cartPriceNote").hidden = !ph;
+    var dn = $("#cartDeliveryNote"); dn.textContent = B.deliveryNote || ""; dn.hidden = !B.deliveryNote;
     $("#checkoutBtn").disabled = !ids.length;
     $("#clearCart").hidden = !ids.length;
   }
+  var pageDlg = $("#pageDialog");
+  function openPage(id) {
+    var pg = (window.PAGES || []).filter(function (x) { return x.id === id; })[0]; if (!pg) return;
+    $("#pageTitle").textContent = pg.title || pg.label;
+    var h = (pg.body || []).map(function (x) { return "<p>" + esc(x).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>") + "</p>"; }).join("");
+    if (id === "contact") {
+      var num = String(B.whatsappNumber || "").replace(/\D/g, "");
+      var links = (num ? [{ label: "WhatsApp", url: "https://wa.me/" + num }] : []).concat(((SITE.footer || {}).social || []).filter(function (x) { return x.url; }));
+      h += '<ul class="contact-links">' + links.map(function (x) { return '<li><a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.label) + "</a></li>"; }).join("") + "</ul>";
+    }
+    $("#pageBody").innerHTML = h;
+    lastFocus = document.activeElement; pageDlg.showModal();
+  }
+  pageDlg.addEventListener("close", function () { if (lastFocus && lastFocus.focus) lastFocus.focus(); });
   function openCart() { cartError(""); renderCart(); if (!cDlg.open) cDlg.showModal(); }
 
   /* ---------------- scent families ---------------- */
@@ -705,6 +738,8 @@
     if ((t = e.target.closest("[data-rm]"))) { remove(t.dataset.rm); return; }
     if (e.target.closest("[data-close]")) { clearFx(); e.target.closest("dialog").close(); return; }
     if (e.target.tagName === "DIALOG") { clearFx(); e.target.close(); return; }   // backdrop click
+    var pl = e.target.closest("[data-page]");
+    if (pl) { e.preventDefault(); if (!(B.orderApiUrl && pl.getAttribute("data-page") === "contact")) openPage(pl.getAttribute("data-page")); return; }   // with the shop admin on, shop.js shows its own contact form
     if (e.target.closest("[data-soon]")) { e.preventDefault(); toast(L.pageSoon); }
   });
   cartBtn.addEventListener("click", openCart);
@@ -794,6 +829,7 @@
           (b.paidWithGiftCard ? ", " + money(b.paidWithGiftCard) + " paid by gift card" : "") +
           (owed > 0 ? ". " + money(owed) + " to pay on delivery or pickup" : ". Nothing more to pay") + ". We will contact you to confirm.";
         document.dispatchEvent(new CustomEvent("munum:order-placed", { detail: b }));
+        track("purchase", { ga: { transaction_id: b.order, currency: curCode(), value: b.total }, fb: "Purchase", fbp: { value: b.total, currency: curCode() } });
       })
       .catch(function (err) {
         done();
@@ -804,6 +840,7 @@
 
   $("#checkoutBtn").addEventListener("click", function () {
     if (!count()) { cartError(L.cartEmpty); return; }
+    track("begin_checkout", { ga: { currency: curCode(), value: cartValue() }, fb: "InitiateCheckout", fbp: { value: cartValue(), currency: curCode() } });
     if (API) { openOrder(); return; }
     var num = String(B.whatsappNumber || "").replace(/\D/g, "");
     if (!num) { toast(L.waNotSet, true); return; }
@@ -816,6 +853,7 @@
       "\n\n" + L.waSubtotal + ": " + money(sub) + (ph ? " " + L.waPending : "") +
       "\n\n" + L.waFooter;
     var url = "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
+    track("whatsapp_order_click", { ga: { currency: curCode(), value: sub }, fb: "Lead", fbp: { value: sub, currency: curCode() } });
     var w = window.open(url, "_blank", "noopener");
     if (!w) location.href = url;   // popup blocked: navigate instead
   });
@@ -915,11 +953,14 @@
       }).join("");
     }
     var care = $("#footCare");
-    if (care && f.care) {
-      care.innerHTML = '<h3>' + rich(f.careTitle || "Customer Care") + "</h3>" + f.care.map(function (x) {
-        return x.url ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.label) + "</a>"
-                     : '<a href="#" data-soon>' + esc(x.label) + "</a>";
-      }).join("");
+    if (care) {   // pages with text open in a dialog; empty ones stay out of the footer until there is something to say
+      var pg = (window.PAGES || []).filter(function (x) { return x.body && x.body.length; }).map(function (x) {
+        return '<a href="#' + esc(x.id) + '" data-page="' + esc(x.id) + '">' + esc(x.label) + "</a>";
+      });
+      var ext = (f.care || []).filter(function (x) { return x.url; }).map(function (x) {
+        return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.label) + "</a>";
+      });
+      care.innerHTML = '<h3>' + rich(f.careTitle || "Customer Care") + "</h3>" + pg.concat(ext).join("");
     }
   }
   bindSite();

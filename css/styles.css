@@ -684,3 +684,13 @@ h1{line-height:.98}
 .journal-card:hover{border-color:var(--gold-deep)}
 .post-body p{line-height:1.7;margin:0 0 1rem}
 @media (max-width:900px){.journal-grid{grid-template-columns:1fr}}
+
+/* ---- info pages (FAQ, shipping, contact) ---- */
+.infopage{border:0;padding:2.4rem 2rem 2rem;width:min(92vw,38rem);max-height:86vh;overflow:auto;background:var(--ivory);color:var(--ink);border-radius:6px;box-shadow:0 30px 80px -20px rgba(0,0,0,.6)}
+.infopage::backdrop{background:rgba(14,13,12,.7)}
+.infopage h2{font:500 1.9rem/1.15 var(--serif);margin:0 0 1.2rem}
+.infopage p{margin:0 0 1rem}
+.infopage .close{position:absolute;top:.6rem;right:.8rem}
+.contact-links{list-style:none;margin:1.2rem 0 0;padding:0;display:flex;flex-wrap:wrap;gap:.6rem}
+.contact-links a{display:inline-block;padding:.55rem 1.1rem;border:1px solid var(--gold-deep);border-radius:999px;color:var(--gold-deep);text-decoration:none;font-weight:500}
+.contact-links a:hover{background:var(--gold-deep);color:var(--ivory)}

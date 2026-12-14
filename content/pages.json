@@ -1,0 +1,39 @@
+{
+  "pages": [
+    {
+      "id": "faq",
+      "label": "FAQ",
+      "title": "Questions, answered",
+      "body": [
+        "**How do I order?** Add your fragrances to the cart and tap \"Order on WhatsApp\". Your cart arrives as a message, and we confirm your order, delivery and payment with you there.",
+        "**Which sizes are available?** Every fragrance comes in 50 ml. The 100 ml size is on its way.",
+        "**What is Extrait de Parfum?** It is the most concentrated form of perfume, so a little goes a long way and it lingers on the skin.",
+        "**Where is it made?** Every Munum fragrance is crafted and made in Pakistan.",
+        "**Is there anything I should know before using it?** For external use only. Flammable until dry, keep away from flames and heat, and avoid spraying in the eyes.",
+        "**How do I reach you?** Message us on WhatsApp or Instagram. The links are under Contact us."
+      ]
+    },
+    {
+      "id": "shipping",
+      "label": "Shipping & delivery",
+      "title": "Shipping & delivery",
+      "body": [
+        "We confirm the delivery charge and timing with you on WhatsApp when we confirm your order, so you know the full cost before anything is sent."
+      ]
+    },
+    {
+      "id": "returns",
+      "label": "Returns",
+      "title": "Returns",
+      "body": []
+    },
+    {
+      "id": "contact",
+      "label": "Contact us",
+      "title": "Contact us",
+      "body": [
+        "The quickest way to reach us is WhatsApp. We are also on Instagram, Facebook and TikTok."
+      ]
+    }
+  ]
+}
