@@ -284,6 +284,26 @@ collections:
                   - { label: Text, name: label, widget: string }
                   - { label: Full link (https://...), name: url, widget: string, required: false }
 
+  # ------------------------------------------------------------ Info pages
+  - name: infopages
+    label: Info pages (FAQ, shipping, contact)
+    files:
+      - name: pages
+        label: Footer pages
+        file: content/pages.json
+        fields:
+          - label: Pages
+            name: pages
+            widget: list
+            label_singular: Page
+            summary: "{{fields.label}}"
+            hint: "A page with no text is left out of the footer."
+            fields:
+              - { label: "ID (lowercase, used in links)", name: id, widget: string }
+              - { label: Footer link text, name: label, widget: string }
+              - { label: Page heading, name: title, widget: string }
+              - { label: "Paragraphs (use **bold** for a lead-in)", name: body, widget: list, required: false, field: { label: Paragraph, name: paragraph, widget: text } }
+
   # --------------------------------------------------------------- Settings
   - name: settings
     label: Shop settings
@@ -303,4 +323,7 @@ collections:
           - { label: "Newsletter sign-up address (leave empty for demo mode)", name: newsletterEndpoint, widget: string, required: false }
           - { label: "Shop admin address for online orders (leave empty to keep ordering on WhatsApp)", name: orderApiUrl, widget: string, required: false, pattern: ['^(https?://\S+)?$', "Full address starting with https://"] }
           - { label: Shipping note, name: shipping, widget: string, required: false }
+          - { label: "Delivery note shown in the cart (leave empty to hide)", name: deliveryNote, widget: string, required: false }
+          - { label: "Google Analytics ID (G-XXXXXXX, leave empty for none)", name: gaMeasurementId, widget: string, required: false, pattern: ['^(G-[A-Z0-9]{4,})?$', "Looks like G-ABC123XYZ"] }
+          - { label: "Meta (Facebook) Pixel ID, digits only (leave empty for none)", name: metaPixelId, widget: string, required: false, pattern: ['^(\d{6,20})?$', "Digits only"] }
           - { label: Caution lines, name: caution, widget: list, field: { label: Line, name: line, widget: string } }

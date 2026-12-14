@@ -15,7 +15,7 @@
    ========================================================================== */
 (function () {
   "use strict";
-  var FILES = ["settings", "site", "products", "families"];
+  var FILES = ["settings", "site", "products", "families", "pages"];
 
   function get(name) {
     if (window.__pre && window.__pre[name]) return window.__pre[name];   // started early by a script in index.html
@@ -23,7 +23,7 @@
     return fetch("content/" + name + ".json", { cache: "no-cache" }).then(function (r) {
       if (!r.ok) throw new Error(name + ".json: HTTP " + r.status);
       return r.json();
-    });
+    }).catch(function (e) { if (name === "pages") return { pages: [] }; throw e; });   // info pages are optional
   }
 
   // The admin stores uploaded pictures as "/assets/uploads/x.png" (leading slash). This site is served
@@ -50,6 +50,7 @@
     window.SITE = site;
     window.PRODUCTS = d[2].products;
     window.FAMILIES = d[3].families;
+    window.PAGES = (d[4] && d[4].pages) || [];
     window.PLACEHOLDER_CONTENT = {
       story: site.story,
       reviews: (site.reviews && site.reviews.items) || [],
@@ -63,6 +64,24 @@
       var el = document.querySelector(m[0]);
       if (el && m[1]) el.setAttribute("content", m[1]);
     });
+    /* Optional analytics: nothing loads unless an ID is set in settings.json, and "Do Not Track" is respected. */
+    var gaId = /^G-[A-Z0-9]{4,}$/.test(settings.gaMeasurementId || "") ? settings.gaMeasurementId : "";
+    var pxId = /^\d{6,20}$/.test(settings.metaPixelId || "") ? settings.metaPixelId : "";
+    if ((gaId || pxId) && navigator.doNotTrack !== "1") {
+      if (gaId) {
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        window.gtag("js", new Date()); window.gtag("config", gaId);
+        var g = document.createElement("script"); g.async = true; g.src = "https://www.googletagmanager.com/gtag/js?id=" + gaId; document.head.appendChild(g);
+      }
+      if (pxId) {
+        var q = window.fbq = function () { q.callMethod ? q.callMethod.apply(q, arguments) : q.queue.push(arguments); };
+        if (!window._fbq) window._fbq = q;
+        q.push = q; q.loaded = true; q.version = "2.0"; q.queue = [];
+        var f = document.createElement("script"); f.async = true; f.src = "https://connect.facebook.net/en_US/fbevents.js"; document.head.appendChild(f);
+        window.fbq("init", pxId); window.fbq("track", "PageView");
+      }
+    }
     /* Structured data for search engines, built from the live content so it never drifts from the page. */
     try {
       var abs = function (u) { return new URL(u, document.baseURI).href; }, home = abs("."), cur = settings.currency || "PKR";
@@ -80,9 +99,9 @@
       if (tag) tag.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": [org].concat(items) });
     } catch (e) { /* structured data is optional */ }
     var s = document.createElement("script");
-    s.src = "js/app.js?v=20261214c";
+    s.src = "js/app.js?v=20261214d";
     // Shop-admin features (menus, banners, redirects, contact form) load after the page is ready, and only matter when orderApiUrl is set.
-    if (settings.orderApiUrl) s.onload = function () { var x = document.createElement("script"); x.src = "js/shop.js?v=20261214c"; x.onload = function () { var y = document.createElement("script"); y.src = "js/shop-extras.js?v=20261214c"; document.body.appendChild(y); }; document.body.appendChild(x); };
+    if (settings.orderApiUrl) s.onload = function () { var x = document.createElement("script"); x.src = "js/shop.js?v=20261214d"; x.onload = function () { var y = document.createElement("script"); y.src = "js/shop-extras.js?v=20261214d"; document.body.appendChild(y); }; document.body.appendChild(x); };
     document.body.appendChild(s);
   }).catch(fail);
 })();
