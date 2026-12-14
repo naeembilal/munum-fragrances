@@ -24,7 +24,11 @@
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=2">
 <link rel="preload" href="assets/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/styles.css?v=20261214b">
+<link rel="stylesheet" href="css/styles.css?v=20261214c">
+<link rel="preload" href="js/app.js?v=20261214c" as="script">
+<script>/* start the content downloads now, in parallel with the stylesheet; js/data.js picks these up */window.__pre={};["settings","site","products","families"].forEach(function(n){window.__pre[n]=fetch("content/"+n+".json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(n+".json: HTTP "+r.status);return r.json()})});</script>
+<script type="application/ld+json" id="ldData">{"@context":"https://schema.org","@type":"Organization","name":"Munum Fragrances","url":"https://naeembilal.github.io/munum-fragrances/","logo":"https://naeembilal.github.io/munum-fragrances/assets/logo-mark.png"}</script>
+<script src="js/data.js?v=20261214c" defer></script>
 </head>
 <body>
 <a class="skip" href="#collection">Skip to the collection</a>
@@ -255,6 +259,5 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <noscript><p style="padding:2rem;text-align:center">Please enable JavaScript to browse and shop the collection.</p></noscript>
 
-<script src="js/data.js?v=20261214b"></script>
 </body>
 </html>
