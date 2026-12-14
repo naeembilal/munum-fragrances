@@ -321,6 +321,7 @@
     }).join("");
   }
   function renderReviews() {
+    if (!PH.reviews.length) { hideSection("#reviews"); return; }   // no real reviews yet: hide the section and its links
     $("#reviewGrid").innerHTML = PH.reviews.map(function (r) {
       var p = byId[r.product];
       return '<figure class="rev reveal" style="margin:0"><div class="stars" role="img" aria-label="' + r.rating + ' out of 5 stars">' +
@@ -331,7 +332,12 @@
   }
 
   /* ---------------- newsletter ---------------- */
+  function hideSection(sel) {
+    var s = $(sel); if (s) s.hidden = true;
+    Array.prototype.forEach.call(document.querySelectorAll('a[href="' + sel + '"]'), function (a) { a.hidden = true; });
+  }
   function initNewsletter() {
+    if (!B.orderApiUrl && !B.newsletterEndpoint) { hideSection("#newsletter"); return; }   // nowhere to send sign-ups yet
     var form = $("#newsForm"), input = $("#newsEmail"), msg = $("#newsMsg"), btn = $("#newsSubmit");
     var re = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
     function say(t, kind) {
@@ -902,7 +908,9 @@
     if (st.image2) $(".plate.p2 img").src = st.image2;
     var ex = $("#footExplore");
     if (ex && f.explore) {
-      ex.innerHTML = "<h3>" + rich(f.exploreTitle || "Explore") + "</h3>" + f.explore.map(function (x) {
+      ex.innerHTML = "<h3>" + rich(f.exploreTitle || "Explore") + "</h3>" + f.explore.filter(function (x) {   // skip links to sections that are switched off
+        return !((x.url === "#reviews" && !PH.reviews.length) || (x.url === "#newsletter" && !B.orderApiUrl && !B.newsletterEndpoint));
+      }).map(function (x) {
         return '<a href="' + esc(x.url || "#") + '">' + esc(x.label) + "</a>";
       }).join("");
     }
