@@ -62,37 +62,8 @@
   "reviews": {
     "eyebrow": "Reviews",
     "title": "Worn, *and remembered.*",
-    "note": "Sample testimonials: placeholder content, not real customers.",
-    "items": [
-      {
-        "name": "Sample Reviewer A.",
-        "location": "Karachi",
-        "product": "mavrix",
-        "rating": 5,
-        "text": "Clean, sharp, and it stays through a full day of meetings. The citrus opening is exactly what I wanted."
-      },
-      {
-        "name": "Sample Reviewer S.",
-        "location": "Lahore",
-        "product": "she-rules",
-        "rating": 5,
-        "text": "Warm vanilla underneath, bright on top. I get compliments every time I wear it to the office."
-      },
-      {
-        "name": "Sample Reviewer H.",
-        "location": "Islamabad",
-        "product": "vexus",
-        "rating": 5,
-        "text": "Dark, smoky and sweet. This is my winter evening scent now, and it fills a room without shouting."
-      },
-      {
-        "name": "Sample Reviewer Z.",
-        "location": "Dubai",
-        "product": "axion",
-        "rating": 4,
-        "text": "Fresh and versatile. Works for the gym and still feels polished enough for dinner."
-      }
-    ]
+    "note": "",
+    "items": []
   },
   "newsletter": {
     "eyebrow": "The Journal",
