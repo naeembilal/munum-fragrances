@@ -25,11 +25,11 @@
 <link rel="preload" href="assets/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/bottles/she-rules.webp" as="image" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="css/styles.css?v=20261215l">
-<link rel="preload" href="js/app.js?v=20261215l" as="script">
+<link rel="stylesheet" href="css/styles.css?v=20261215m">
+<link rel="preload" href="js/app.js?v=20261215m" as="script">
 <script>/* start the content downloads now, in parallel with the stylesheet; js/data.js picks these up */window.__pre={};["settings","site","products","families","pages"].forEach(function(n){window.__pre[n]=fetch("content/"+n+".json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(n+".json: HTTP "+r.status);return r.json()}).catch(function(e){if(n==="pages")return{pages:[]};throw e})});</script>
 <script type="application/ld+json" id="ldData">{"@context":"https://schema.org","@type":"Organization","name":"Munum Fragrances","url":"https://munumfragrances.com/","logo":"https://munumfragrances.com/assets/logo-mark.png"}</script>
-<script src="js/data.js?v=20261215l" defer></script>
+<script src="js/data.js?v=20261215m" defer></script>
 </head>
 <body>
 <a class="skip" href="#collection">Skip to the collection</a>
@@ -98,7 +98,6 @@
     </header>
     <div class="quiz-cta reveal"><p>Not sure where to start?</p><button class="btn btn-ink" type="button" data-quiz>Find my scent</button></div>
     <div class="grid" id="productGrid"></div>
-    <p class="fine reveal" id="priceNote">* Prices shown are placeholders pending final pricing.</p>
   </div>
 </section>
 
@@ -259,7 +258,6 @@
     <div class="subtotal"><span data-c="ui.subtotal">Subtotal</span><b id="cartSubtotal">PKR 0</b></div>
     <p class="fine" id="cartDeliveryNote" hidden></p>
     <p class="fine" id="cartPayNote" hidden></p>
-    <p class="fine" id="cartPriceNote" data-c="ui.placeholderPrices" hidden>Includes placeholder prices.</p>
     <button class="btn btn-gold block" type="button" id="checkoutBtn" data-c="ui.checkout">Place order</button>
     <button class="link" type="button" id="clearCart" data-c="ui.clearCart">Clear cart</button>
   </div>
