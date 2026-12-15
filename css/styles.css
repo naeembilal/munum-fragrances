@@ -784,3 +784,8 @@ h1{line-height:.98}
 @media (min-width:901px) and (max-width:1240px){.card-foot .btn{padding-inline:.85rem;letter-spacing:.08em;font-size:.74rem}}
 /* the help button only floats where it does not cover the cards' buttons */
 @media (min-width:900px) and (max-width:1199px){.help-btn{display:none}}
+/* info and quiz dialogs: heading text never runs under the close button */
+.infopage .eyebrow{padding-right:3.4rem}
+.infopage h2{padding-right:2.6rem}
+@media (max-width:420px){.infopage{padding:2.2rem 1.4rem 1.6rem}}
+@media (max-width:420px){.infopage .eyebrow{letter-spacing:.14em;padding-right:3rem}.infopage .eyebrow::before{display:none}}
