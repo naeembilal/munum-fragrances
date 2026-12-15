@@ -789,3 +789,20 @@ h1{line-height:.98}
 .infopage h2{padding-right:2.6rem}
 @media (max-width:420px){.infopage{padding:2.2rem 1.4rem 1.6rem}}
 @media (max-width:420px){.infopage .eyebrow{letter-spacing:.14em;padding-right:3rem}.infopage .eyebrow::before{display:none}}
+/* ---------- tablet polish ---------- */
+/* promise strip: two by two until there is room for four labels on one line each */
+@media (max-width:800px){.promise ul{grid-template-columns:1fr 1fr}}
+@media (min-width:601px) and (max-width:900px){
+  /* a little air between the hero heading and the carousel */
+  .hero-head{margin-bottom:1rem}
+}
+/* footer: brand across the top, the three link/notice blocks side by side (no gap under Explore) */
+@media (min-width:601px) and (max-width:1100px){
+  .foot-grid{grid-template-columns:repeat(3,1fr);align-items:start}
+  .foot-grid>:first-child{grid-column:1/-1}
+}
+/* tall tablets (iPad Pro portrait): bigger bottles so the hero is not mostly empty space */
+@media (min-width:901px) and (max-width:1200px) and (orientation:portrait){
+  .hero{--w:clamp(180px,min(25vw,21.5svh),290px)}
+  .hero-head{margin-bottom:1.6rem}
+}
