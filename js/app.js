@@ -51,6 +51,7 @@
       if (hasPopover) toastHideT = setTimeout(function () { try { toastEl.hidePopover(); } catch (e) {} }, 450);
     }, 2800);
   }
+  window.munumToast = toast;
 
   /* ---------------- cart store ---------------- */
   var cart = {};   // { "productId@ml": qty }
