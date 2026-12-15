@@ -403,7 +403,35 @@ h1{line-height:.98}
 .cf-bt{display:block;width:100%;height:100%;filter:drop-shadow(0 14px 14px rgba(0,0,0,.7))}
 .cf-bt img{display:block;width:100%;height:100%;object-fit:contain;object-position:bottom;pointer-events:none}
 .cf-bw{transition:opacity .5s ease}
-/* Product details: a full-screen royal stage. No staged entrance, just a short fade. */
+/* Full-screen spray overlay (top layer, so it also sits above the open product dialog). */
+.fx{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:none;overflow:hidden;pointer-events:none;color:var(--ivory);z-index:400;--sw:clamp(130px,17vw,330px)}
+.fx-veil{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 58%,color-mix(in srgb,var(--p1) 22%,rgba(8,6,5,.5)) 0,rgba(6,5,4,.78) 60%,rgba(3,2,2,.9) 100%)}
+.fx-veil::after{content:"";position:absolute;inset:clamp(10px,1.6vw,26px);border:1px solid rgba(212,175,106,.38);box-shadow:inset 0 0 0 4px rgba(212,175,106,.06)}
+.fx-mist{position:absolute;inset:0;width:100%;height:100%}
+.fxs{position:absolute;opacity:0}
+.fxv{display:block;width:100%;height:100%;object-fit:cover;border-radius:4px;background:#050506;box-shadow:0 40px 70px -20px rgba(0,0,0,.85),0 0 0 1px rgba(212,175,106,.5),0 0 90px 8px color-mix(in srgb,var(--p2) 38%,transparent)}
+.fx .stain{position:absolute;z-index:2;left:var(--x);top:var(--y);translate:-50% -50%;width:var(--sw);padding:1.5rem 1.1rem;text-align:center;border-radius:46% 54% 52% 48%/52% 46% 54% 48%;opacity:0;isolation:isolate}
+.fx .stain::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:radial-gradient(closest-side,color-mix(in srgb,var(--p2) 46%,rgba(10,9,8,.92)) 56%,transparent 100%);filter:blur(8px);box-shadow:0 0 70px 6px color-mix(in srgb,var(--p2) 28%,transparent)}
+.fx .stain::after{content:"";position:absolute;z-index:-1;right:-3%;top:-4%;width:.9em;height:.9em;border-radius:50%;background:color-mix(in srgb,var(--p2) 55%,rgba(10,9,8,.8));filter:blur(2px);box-shadow:-9em 7em 0 .2em color-mix(in srgb,var(--p2) 45%,rgba(10,9,8,.8)),-1.5em 9em 0 -.2em color-mix(in srgb,var(--p2) 50%,rgba(10,9,8,.8)),-11em -.4em 0 -.3em color-mix(in srgb,var(--p2) 45%,rgba(10,9,8,.8))}
+.fx .stain b{display:block;margin-bottom:.4rem;font:600 clamp(.72rem,.6vw + .4rem,1rem)/1 var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+.fx .stain b::after{content:"";display:block;width:2.4em;height:1px;margin:.6em auto 0;background:linear-gradient(90deg,transparent,var(--gold),transparent)}
+.fx .stain span{display:block;font:500 clamp(.8rem,.7vw + .5rem,1.45rem)/1.35 var(--serif);color:var(--ivory)}
+/* The stain blooms like a drop of scent soaking in; its lettering sharpens out of the blur a beat later. */
+.fx.show .stain{animation:stain 4.6s both;animation-delay:calc(var(--n)*.22s)}
+.fx.show .stain b,.fx.show .stain span{animation:ink 4.6s both;animation-delay:calc(var(--n)*.22s)}
+.fx.still .stain{opacity:1;animation:none}
+.fx.still .stain b,.fx.still .stain span{animation:none}
+@keyframes stain{
+  0%{opacity:0;transform:scale(.55)}
+  16%{opacity:1;transform:scale(1.04);animation-timing-function:ease-out}
+  24%{opacity:1;transform:scale(1)}
+  84%{opacity:1;transform:scale(1)}
+  100%{opacity:0;transform:scale(1.03)}}
+@keyframes ink{
+  0%,10%{opacity:0;filter:blur(9px)}
+  30%{opacity:1;filter:blur(0)}
+  100%{opacity:1;filter:blur(0)}}
+/* Product details: a full-screen royal stage. The mist sprays (canvas, see revealDialog), then the details ink in. Reduced motion skips straight to the finished page. */
 #productDialog.modal{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;border:0;border-radius:0;box-shadow:none;background:#060504;color:var(--ivory)}
 #productDialog.modal[open]{animation:fade .6s ease}
 #productDialog::backdrop{background:#060504}
@@ -433,6 +461,8 @@ h1{line-height:.98}
 #productDialog .close{z-index:4;top:clamp(18px,2.4vw,36px);right:clamp(18px,2.4vw,36px);background:rgba(14,13,12,.96);box-shadow:0 0 0 6px rgba(6,5,4,.55),0 6px 18px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border-color:var(--line-dark);color:var(--ivory)}
 #productDialog .pd-vstack{width:min(58%,300px)}
 .pd-vid{display:block;width:100%;aspect-ratio:9/16;max-height:78dvh;object-fit:cover;border-radius:4px;background:#050506;box-shadow:0 40px 70px -20px rgba(0,0,0,.85),0 0 0 1px rgba(212,175,106,.5),0 0 90px 8px color-mix(in srgb,var(--a2) 38%,transparent)}
+.pd.play .pd-info>*{animation:inkin 1.2s var(--ease) both;animation-delay:calc(.3s + var(--i,0)*.08s)}
+@keyframes inkin{from{opacity:0;filter:blur(10px);transform:translateY(10px)}}
 @media (max-width:900px){
   #productDialog .pd{grid-template-columns:1fr}
   #productDialog .pd-media{padding:3.5rem 1rem 1.5rem;place-items:center}
@@ -475,7 +505,16 @@ h1{line-height:.98}
 .card .sizes{margin:.2rem 0 .1rem}
 .pd-info h4+.sizes{margin-bottom:.2rem}
 
+/* floating themed backdrop: fruit, blossom, citrus, waves, smoke */
+.motif{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;animation:fade .9s ease}
 @keyframes fade{from{opacity:0}}
+.motif i{position:absolute;left:var(--x);bottom:-12%;width:calc(var(--s)*46px);height:calc(var(--s)*46px);opacity:0;animation:drift var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes drift{0%{transform:translateY(0) rotate(var(--r));opacity:0}12%{opacity:.5}85%{opacity:.4}100%{transform:translateY(-118vh) rotate(calc(var(--r) + 200deg));opacity:0}}
+.motif[data-m=blossom] i{border-radius:60% 0 60% 0;background:linear-gradient(135deg,color-mix(in srgb,var(--a2) 80%,#fff),color-mix(in srgb,var(--a1) 70%,transparent))}
+.motif[data-m=fruit] i{border-radius:50%;background:radial-gradient(circle at 32% 30%,#fff 0,color-mix(in srgb,var(--a2) 85%,#fff) 14%,var(--a2) 55%,color-mix(in srgb,var(--a2) 55%,#000) 100%)}
+.motif[data-m=citrus] i{border-radius:50%;border:3px solid color-mix(in srgb,var(--a2) 85%,#fff);background:repeating-conic-gradient(color-mix(in srgb,var(--a2) 55%,transparent) 0 20deg,transparent 20deg 40deg)}
+.motif[data-m=waves] i{border-radius:50%;border:2px solid color-mix(in srgb,var(--a2) 75%,#fff);background:radial-gradient(circle at 30% 28%,rgba(255,255,255,.5) 0,transparent 35%)}
+.motif[data-m=smoke] i{width:calc(var(--s)*150px);height:calc(var(--s)*150px);border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--a2) 45%,transparent),transparent 68%);filter:blur(14px)}
 
 /* ---------- bottle badges on cards and in the product dialog ---------- */
 .bt{position:absolute;right:7%;bottom:8%;height:calc(var(--r)*84%);width:auto;aspect-ratio:var(--ba);filter:drop-shadow(0 12px 14px rgba(0,0,0,.7));z-index:2}
@@ -546,12 +585,15 @@ h1{line-height:.98}
   .hero .eyebrow{flex-wrap:wrap;column-gap:.6rem;row-gap:.15rem}
   @media (max-width:380px){.hero .eyebrow .sep{display:none}}   /* two clean lines, no dangling dot */
   .cf-meta span:nth-child(3){display:none}
+  .motif{opacity:.6}
   .cf-buy .btn{flex:1 1 40%}
   .brand-text small{display:none}
 }
 @media (min-width:601px) and (max-width:900px){
+  .fx{--sw:112px}
 }
 @media (max-width:600px){
+  .fx{--sw:min(112px,34vw)}
 }
 .film{background:#0b0908;color:var(--ivory)}
 .film-grid{display:grid;grid-template-columns:1fr minmax(260px,420px);gap:clamp(2rem,6vw,6rem);align-items:center}
