@@ -1,34 +1,25 @@
-# Munum admin panel
+# Editing the site
 
-Everything on the site is edited at **https://munumfragrances.com/admin/**
-(Sveltia CMS). Each save is a commit to this repo and the live site updates in about a minute.
+The site's wording, scent notes, prices and availability are edited in the shop admin at
+**https://admin.munumfragrances.com/admin** (Laravel). The old `/admin/` editor (Sveltia CMS) was retired; it is
+in git history if ever needed.
 
-## What you can edit
-- **Fragrances**: names, prices, availability, pictures, gallery, notes, occasions, ingredients. Add, remove or reorder products.
-- **Scent families**: the "Choose by mood" groups.
-- **Page text**: hero, section headings, brand story, reviews, newsletter, footer links.
-- **Shop settings**: WhatsApp number, newsletter address, shipping note, caution lines.
+## Where to change things
+- **Website wording** (homepage, story, pages such as FAQ and shipping, footer links, buttons, store details, search text):
+  Settings > **Website content**.
+- **Scent notes, mood, colours, occasions, ingredients, size labels**: Settings > Website content > **Products**.
+- **Name, tagline, description, pictures, prices, availability**: **Products** in the admin.
+- Saving updates the website in about a minute: the admin commits the changed `content/*.json` file to this repo
+  and GitHub Pages republishes. Price and availability changes publish by themselves a few seconds after saving.
 
-Text tips: `*word*` makes gold italic, a new line makes a line break.
+## How it fits together
+`content/settings.json`, `site.json`, `pages.json`, `families.json` and `products.json` are what `js/data.js` loads.
+The admin keeps editable copies and writes them back with a GitHub token limited to this repo (Contents: read and write,
+set as `GITHUB_CONTENT_TOKEN` on the admin server; it expires, so renew it when saves report "website was not updated").
+The files can still be edited by hand in git, but then run `php artisan content:import --force` on the server so the
+admin copy matches, or the next admin save will overwrite the hand edit.
 
-## Logging in
-Sign in at `/admin/` with the **username and password** an admin created for you
-(Sveltia CMS Additions, a free Cloudflare Worker at `https://sveltia-cms-additions.naeem-billal.workers.dev`).
-No GitHub account or token is needed. On first sign-in you choose your own password (12+ characters).
-
-### Admin tasks (repo owner)
-- First time only: open `/admin/`, choose **Use Admin Secret**, enter the `ADMIN_SECRET` set when the Worker was deployed,
-  create the first admin account, then install the GitHub App on **only** `munum-fragrances`.
-- Add an editor: sign in as admin, **Administration > Users > Add User**, role **Editor**, leave "GitHub username" empty,
-  copy the temporary password and give it to them.
-- Lost secret: set a new `ADMIN_SECRET` in the Cloudflare dashboard (Workers & Pages > sveltia-cms-additions > Settings), then use the wizard's **Start Over**.
-- Consider a GitHub ruleset blocking force-push and deletion of `main` (the Administration page links to it).
-
-## Where the data lives
-`content/settings.json`, `content/site.json`, `content/products.json`, `content/families.json`.
-They can also be edited by hand. `js/data.js` loads them; `admin/config.yml` describes the admin forms.
-New pictures are uploaded to `assets/uploads/`.
-
-## Adding a new fragrance
-New fragrance form needs the box and bottle pictures plus three size numbers (box width/height,
-bottle width/height, bottle height / box height) so the pair is drawn at true proportions.
+## Not in the admin yet
+- **Adding or removing a fragrance and uploading its pictures.** Add the product in the admin (Products), put the box,
+  bottle, sheet and gallery images in `assets/` in this repo, and add its entry (with the three aspect numbers: box
+  width/height, bottle width/height, bottle height / box height) to `content/products.json`, then re-import as above.
