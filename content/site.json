@@ -11,7 +11,7 @@
     "story": "The House",
     "discover": "Discover",
     "reviews": "Reviews",
-    "newsletter": "Journal"
+    "newsletter": "Updates"
   },
   "collection": {
     "eyebrow": "The Collection",
@@ -66,7 +66,7 @@
     "items": []
   },
   "newsletter": {
-    "eyebrow": "The Journal",
+    "eyebrow": "Updates",
     "title": "First notes,\n*delivered.*",
     "sub": "New releases and private offers from Munum Fragrances. No noise."
   },

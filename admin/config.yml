@@ -127,7 +127,7 @@ collections:
               - { label: The House, name: story, widget: string }
               - { label: Discover, name: discover, widget: string }
               - { label: Reviews, name: reviews, widget: string }
-              - { label: Journal, name: newsletter, widget: string }
+              - { label: Updates, name: newsletter, widget: string }
           - label: Collection section
             name: collection
             widget: object
