@@ -464,6 +464,51 @@
         "Casual Nights Out"
       ],
       "ingredients": "Alcohol Denat. (70% Vol.), Parfum (Fragrance), Aqua (Water), Limonene, Linalool, Benzyl Salicylate, Citronellol, Geraniol, Alpha-Isomethyl Ionone."
+    },
+    {
+      "name": "ZZ Dry Run",
+      "id": "zz-dryrun",
+      "audience": "For Her",
+      "type": "EXTRAIT DE PARFUM",
+      "tagline": "test",
+      "sizes": [
+        {
+          "ml": 50,
+          "label": "50 ML / 1.7 FL. OZ.",
+          "price": 1000,
+          "priceIsPlaceholder": false,
+          "available": true
+        }
+      ],
+      "image": "assets/uploads/zz-dryrun/image-ef8c9990.webp",
+      "bottle": "assets/uploads/zz-dryrun/bottle-8f8b1a46.webp",
+      "sheet": "",
+      "gallery": [],
+      "boxAspect": 0.6,
+      "bottleAspect": 0.66,
+      "bottleRatio": 0.75,
+      "theme": {
+        "motif": "blossom"
+      },
+      "palette": {
+        "label": "",
+        "colors": [
+          "#C9A24B",
+          "#8A6D2B",
+          "#2B2B2B"
+        ]
+      },
+      "family": "",
+      "families": [],
+      "mood": "",
+      "scentProfile": "test",
+      "notes": {
+        "top": [],
+        "heart": [],
+        "base": []
+      },
+      "occasions": [],
+      "ingredients": ""
     }
   ]
 }
