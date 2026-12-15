@@ -99,10 +99,10 @@
       if (tag) tag.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": [org].concat(items) });
     } catch (e) { /* structured data is optional */ }
     var s = document.createElement("script");
-    s.src = "js/app.js?v=20261215e";
+    s.src = "js/app.js?v=20261215f";
     // Shop-admin features (menus, banners, redirects, contact form) load after the page is ready, and only matter when orderApiUrl is set.
-    s.onload = function () { var z = document.createElement("script"); z.src = "js/enhance.js?v=20261215e"; document.body.appendChild(z); };
-    if (settings.orderApiUrl) s.onload = function () { var z = document.createElement("script"); z.src = "js/enhance.js?v=20261215e"; document.body.appendChild(z); var x = document.createElement("script"); x.src = "js/shop.js?v=20261215e"; x.onload = function () { var y = document.createElement("script"); y.src = "js/shop-extras.js?v=20261215e"; document.body.appendChild(y); }; document.body.appendChild(x); };
+    s.onload = function () { var z = document.createElement("script"); z.src = "js/enhance.js?v=20261215f"; document.body.appendChild(z); };
+    if (settings.orderApiUrl) s.onload = function () { var z = document.createElement("script"); z.src = "js/enhance.js?v=20261215f"; document.body.appendChild(z); var x = document.createElement("script"); x.src = "js/shop.js?v=20261215f"; x.onload = function () { var y = document.createElement("script"); y.src = "js/shop-extras.js?v=20261215f"; document.body.appendChild(y); }; document.body.appendChild(x); };
     document.body.appendChild(s);
   }).catch(fail);
 })();

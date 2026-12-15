@@ -170,8 +170,95 @@
     if (e.target.closest("[data-saved-toggle]")) { onlySaved = !onlySaved; paintSaved(); if (onlySaved) { var g = $("#productGrid"); if (g) g.scrollIntoView({ block: "start", behavior: "smooth" }); } }
   });
 
+  /* ---------- round two: at a glance, notify me, notes on cards, enlarge pictures, help button ---------- */
+  function orderable(s) { return s.available !== false && s.price != null; }
+  function waUrl(msg) { var wa = String(B.whatsappNumber || "").replace(/\D/g, ""); return wa ? "https://wa.me/" + wa + "?text=" + encodeURIComponent(msg) : ""; }
+
+  function addCardNotes() {
+    $$("#productGrid .card").forEach(function (c) {
+      if (c.querySelector(".card-notes")) return;
+      var p = byId[c.dataset.id], tag = c.querySelector(".tag");
+      if (!p || !tag || !p.notes || !p.notes.top || !p.notes.top.length) return;
+      var n = document.createElement("p"); n.className = "card-notes";
+      n.innerHTML = "<b>Opens with</b> " + p.notes.top.slice(0, 3).map(esc).join(", ");
+      tag.insertAdjacentElement("afterend", n);
+    });
+  }
+
+  function addGlance(id, root) {
+    var p = byId[id], fam = root.querySelector(".pd-family");
+    if (!p || !fam || root.querySelector(".glance")) return;
+    var sold = (p.sizes || []).filter(orderable).map(function (s) { return s.ml + " ml"; }).join(" · ");
+    var cells = [["Mood", p.mood], ["Wear it for", (p.occasions || []).slice(0, 1).join("")], ["Strength", p.type], ["On sale", sold]]
+      .filter(function (c) { return c[1]; });
+    if (!cells.length) return;
+    var d = document.createElement("dl"); d.className = "glance";
+    d.innerHTML = cells.map(function (c) { return "<div><dt>" + esc(c[0]) + "</dt><dd>" + esc(c[1]) + "</dd></div>"; }).join("");
+    fam.insertAdjacentElement("afterend", d);
+  }
+
+  function addNotify(id, box) {
+    var p = byId[id]; if (!p) return;
+    var soon = (p.sizes || []).filter(function (s) { return !orderable(s); });
+    if (!soon.length || !waUrl("x")) return;
+    var para = document.createElement("p"); para.className = "pd-notify";
+    para.innerHTML = soon.map(function (s) {
+      return esc(s.ml + " ml") + ' is not on sale yet. <a href="' + waUrl("Hello Munum, please tell me when " + p.name + " " + s.ml + " ml is available.") + '" target="_blank" rel="noopener">Tell me when it is</a>';
+    }).join("<br>");
+    box.insertBefore(para, box.querySelector(".pd-trust"));
+  }
+  document.addEventListener("munum:product", function (e) {
+    var id = e.detail.id, root = $("#productBody .pd-info"); if (!root) return;
+    addGlance(id, root);
+    var box = root.querySelector(".pd-more"); if (box && !box.querySelector(".pd-notify")) addNotify(id, box);
+  });
+
+  /* enlarge a picture from the gallery or the fragrance sheet */
+  var lb = null, lbSet = [], lbAt = 0;
+  function lbShow() {
+    var im = lbSet[lbAt]; if (!im) return;
+    lb.querySelector("img").src = im.currentSrc || im.src; lb.querySelector("img").alt = im.alt || "";
+    lb.querySelector(".lb-count").textContent = lbSet.length > 1 ? (lbAt + 1) + " / " + lbSet.length : "";
+    lb.querySelectorAll(".lb-nav").forEach(function (b) { b.hidden = lbSet.length < 2; });
+  }
+  function openLightbox(img) {
+    if (!lb) {
+      lb = document.createElement("dialog"); lb.className = "lightbox"; lb.setAttribute("aria-label", "Enlarged picture");
+      lb.innerHTML = '<button type="button" class="lb-x" aria-label="Close picture">&times;</button><button type="button" class="lb-nav lb-prev" aria-label="Previous picture">&#8249;</button><img alt=""><button type="button" class="lb-nav lb-next" aria-label="Next picture">&#8250;</button><p class="lb-count" aria-live="polite"></p>';
+      document.body.appendChild(lb);
+      lb.addEventListener("click", function (e) {
+        if (e.target.closest(".lb-prev")) { lbAt = (lbAt + lbSet.length - 1) % lbSet.length; lbShow(); }
+        else if (e.target.closest(".lb-next")) { lbAt = (lbAt + 1) % lbSet.length; lbShow(); }
+        else lb.close();
+      });
+      lb.addEventListener("keydown", function (e) {
+        if (lbSet.length < 2) return;
+        if (e.key === "ArrowLeft") { lbAt = (lbAt + lbSet.length - 1) % lbSet.length; lbShow(); }
+        if (e.key === "ArrowRight") { lbAt = (lbAt + 1) % lbSet.length; lbShow(); }
+      });
+    }
+    var grp = img.closest(".gal, .sheet");
+    lbSet = $$("img", grp); lbAt = Math.max(0, lbSet.indexOf(img));
+    lbShow(); if (!lb.open) lb.showModal();
+  }
+  document.addEventListener("click", function (e) {
+    var im = e.target.closest("#productBody .gal img, #productBody .sheet img");
+    if (im) openLightbox(im);
+  });
+
+  /* a help button on large screens (phones already have the bar at the bottom) */
+  function addHelp() {
+    var u = waUrl("Hello Munum, I have a question."); if (!u || $("#helpBtn")) return;
+    var a = document.createElement("a");
+    a.id = "helpBtn"; a.className = "help-btn"; a.href = u; a.target = "_blank"; a.rel = "noopener";
+    a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 20l1.3-4.2A8 8 0 1 1 8.3 18.8L4 20z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Ask us</span>';
+    document.body.appendChild(a);
+  }
+
+  function boot2() { addCardNotes(); addHelp(); }
+
   function boot() {
-    addStrip(); addToggle(); decorateCards(); paintRecent(); addGift();
+    boot2(); addStrip(); addToggle(); decorateCards(); paintRecent(); addGift();
     var m = /^#p=([\w-]+)$/.exec(location.hash);
     if (m && byId[m[1]] && window.munumOpenProduct) setTimeout(function () { window.munumOpenProduct(m[1]); }, 250);
   }
