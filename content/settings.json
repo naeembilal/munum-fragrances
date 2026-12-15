@@ -1,24 +1,25 @@
 {
-  "name": "Munum Fragrances",
-  "wordmark": "MUNUM",
-  "wordmarkSub": "FRAGRANCES",
-  "origin": "Made in Pakistan",
-  "currency": "PKR",
-  "locale": "en-PK",
-  "maxQtyPerItem": 10,
-  "whatsappNumber": "923282625555",
-  "newsletterEndpoint": "",
-  "orderApiUrl": "",
-  "shipping": "",
-  "caution": [
-    "Flammable until dry.",
-    "Keep away from flames and heat.",
-    "Avoid spraying in eyes.",
-    "For external use only."
-  ],
-  "deliveryNote": "Delivery charges and payment are confirmed with you on WhatsApp.",
-  "paymentNote": "Cash on delivery is available.",
-  "whatsappOptIn": "Hello Munum, please add me to your updates list.",
-  "gaMeasurementId": "G-XMGBZLYN6Y",
-  "metaPixelId": ""
+    "name": "Munum Fragrances",
+    "wordmark": "MUNUM",
+    "wordmarkSub": "FRAGRANCES",
+    "origin": "Made in Pakistan",
+    "currency": "PKR",
+    "locale": "en-PK",
+    "maxQtyPerItem": 10,
+    "whatsappNumber": "923282625555",
+    "newsletterEndpoint": "",
+    "orderApiUrl": "",
+    "shipping": "",
+    "caution": [
+        "Flammable until dry.",
+        "Keep away from flames and heat.",
+        "Avoid spraying in eyes.",
+        "For external use only."
+    ],
+    "deliveryNote": "Delivery charges and payment are confirmed with you on WhatsApp.",
+    "paymentNote": "Cash on delivery is available.",
+    "whatsappOptIn": "Hello Munum, please add me to your updates list.",
+    "gaMeasurementId": "G-XMGBZLYN6Y",
+    "metaPixelId": "",
+    "_publishTest": "x"
 }
