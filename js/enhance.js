@@ -1,6 +1,6 @@
 /* Munum Fragrances: storefront extras.
-   Saved fragrances, share links, recently viewed, a short promise strip, a trust line on every
-   fragrance and an optional gift message at checkout. Works on its own: needs only window.BRAND
+   Saved fragrances, share links, recently viewed, a short promise strip and a trust line on every
+   fragrance. Works on its own: needs only window.BRAND
    and window.PRODUCTS, plus js/app.js (window.munumOpenProduct). No new promises are made here:
    every line comes from facts the shop already states (cash on delivery, WhatsApp, made in Pakistan). */
 (function () {
@@ -125,41 +125,13 @@
     var items = [
       ["Cash on delivery", "Pay when it reaches you"],
       [B.origin || "Made in Pakistan", "Extrait de Parfum, made with care"],
-      ["Add a gift message", "Written in your own words at checkout"]
+      ["Confirmed by you", "We call or WhatsApp to confirm every order"]
     ];
     if (wa) items.push(["Help on WhatsApp", "Ask about any scent before you buy"]);
     var s = document.createElement("section");
     s.id = "promiseStrip"; s.className = "promise"; s.setAttribute("aria-label", "Why shop with us");
     s.innerHTML = '<ul class="wrap">' + items.map(function (i) { return "<li><b>" + esc(i[0]) + "</b><span>" + esc(i[1]) + "</span></li>"; }).join("") + "</ul>";
     coll.insertAdjacentElement("beforebegin", s);
-  }
-
-  /* ---------- optional gift message at checkout: joins the order note ---------- */
-  function addGift() {
-    var form = $("#orderForm"); if (!form || form.querySelector(".gift-box")) return;
-    var note = form.elements.note; if (!note) return;
-    var box = document.createElement("div");
-    box.className = "gift-box";
-    box.innerHTML =
-      '<label class="gift-check"><input type="checkbox" name="is_gift"> <span>This is a gift</span></label>' +
-      '<label class="gift-msg" hidden>Gift message (optional)<input name="gift_message" maxlength="200" placeholder="Written on a card with the order"></label>';
-    note.closest("label").insertAdjacentElement("afterend", box);
-    var base = "";
-    note.addEventListener("input", function () { base = note.value; });
-    box.querySelector("[name=is_gift]").addEventListener("change", function (e) {
-      box.querySelector(".gift-msg").hidden = !e.target.checked;
-    });
-    // Runs before the shop's own submit handler, and rebuilds the note from what the customer typed, so a retry never doubles it.
-    form.addEventListener("submit", function () {
-      var gift = box.querySelector("[name=is_gift]").checked, msg = box.querySelector("[name=gift_message]").value.trim();
-      var parts = [];
-      if (gift) parts.push("GIFT" + (msg ? ": " + msg : " (no message)"));
-      if (base.trim()) parts.push(base.trim());
-      note.value = parts.join(" | ").slice(0, 500);
-    }, true);
-    document.addEventListener("munum:order-placed", function () {
-      base = ""; box.querySelector("[name=is_gift]").checked = false; box.querySelector(".gift-msg").hidden = true; box.querySelector("[name=gift_message]").value = "";
-    });
   }
 
   /* ---------- clicks ---------- */
@@ -258,7 +230,7 @@
   function boot2() { addCardNotes(); addHelp(); }
 
   function boot() {
-    boot2(); addStrip(); addToggle(); decorateCards(); paintRecent(); addGift();
+    boot2(); addStrip(); addToggle(); decorateCards(); paintRecent();
     var m = /^#p=([\w-]+)$/.exec(location.hash);
     if (m && byId[m[1]] && window.munumOpenProduct) setTimeout(function () { window.munumOpenProduct(m[1]); }, 250);
   }
