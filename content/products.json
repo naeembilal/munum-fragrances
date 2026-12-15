@@ -477,7 +477,7 @@
           "label": "50 ML / 1.7 FL. OZ.",
           "price": 1111,
           "priceIsPlaceholder": false,
-          "available": true
+          "available": false
         }
       ],
       "image": "assets/uploads/zz-e2e/image-92ff230b.webp",
