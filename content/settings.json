@@ -8,7 +8,7 @@
     "maxQtyPerItem": 10,
     "whatsappNumber": "923282625555",
     "newsletterEndpoint": "",
-    "orderApiUrl": "",
+    "orderApiUrl": "https://admin.munumfragrances.com",
     "shipping": "",
     "caution": [
         "Flammable until dry.",
