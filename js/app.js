@@ -249,14 +249,16 @@
           '<h4>' + esc(L.ingredients) + '</h4><p class="ingr">' + esc(p.ingredients) + '</p>' +
           '<div class="caution"><b>' + esc(L.caution) + '</b><p>' + B.caution.map(esc).join(" ") + '</p></div>' +
           '<h4>' + esc(L.size) + '</h4>' + sizeChips(p) +
-          '<div class="pd-buy">' + priceHTML(p) + '<button class="btn btn-line" type="button" data-fx-replay>' + esc(L.spritz) + '</button>' +
+          '<div class="pd-buy">' + priceHTML(p) +
             '<button class="btn btn-ink add" type="button" data-id="' + p.id + '">' + esc(L.addToCart) + '</button></div>' +
           (B.paymentNote ? '<p class="pay-note">' + esc(B.paymentNote) + '</p>' : '') +
         '</div></div>';
     $$(".add", pDlg).forEach(syncAddBtn);
     if (!pDlg.open) pDlg.showModal();
     $("#productBody").scrollTop = 0;
-    pdCur = p; revealDialog(p, 0);
+    pdCur = p;
+    var pv = $(".pd-vid", pDlg);
+    if (pv) { try { pv.currentTime = 0; var pr = pv.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
     document.dispatchEvent(new CustomEvent("munum:product", { detail: { id: p.id } }));
     var vs = curSize(p);
     track("view_item", { ga: { currency: curCode(), value: vs.price, items: [{ item_id: p.id, item_name: p.name, price: vs.price }] },
@@ -496,9 +498,7 @@
 
   /* ---------------- hero coverflow ---------------- */
   var cf = { i: 0, n: P.length, drag: false, moved: false };
-  var heroEl = $(".hero"), stageEl = $("#cfStage"), panelEl = $("#cfPanel"), dotsEl = $("#cfDots"), motifEl = $("#motif"), statusEl = $("#cfStatus");
-  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var MOTIF_COUNT = 14;
+  var heroEl = $(".hero"), stageEl = $("#cfStage"), panelEl = $("#cfPanel"), dotsEl = $("#cfDots"), statusEl = $("#cfStatus");
 
   function offset(i) {   // shortest signed distance on the loop, in [-n/2, n/2)
     var h = cf.n / 2;
@@ -543,7 +543,6 @@
       '<div class="cf-buy">' + priceHTML(p) +
         '<button class="btn btn-gold add" type="button" data-id="' + p.id + '">Add to cart</button>' +
         '<button class="btn btn-ghost" type="button" data-open="' + p.id + '">' + esc(L.viewNotes) + '</button>' +
-        '<button class="btn btn-ghost spritz-btn" type="button" data-spritz>' + esc(L.spritz) + '</button>' +
       '</div>';
     $$(".add", panelEl).forEach(syncAddBtn);
     statusEl.textContent = p.name + ", " + p.audience + ". " + (cf.i + 1) + " of " + cf.n + ".";
@@ -552,225 +551,27 @@
   function theme(animate) {
     var p = P[cf.i], c = p.palette.colors;
     heroEl.style.setProperty("--a1", c[0]); heroEl.style.setProperty("--a2", c[1]); heroEl.style.setProperty("--a3", c[2]);
-    // Rebuild the floating motif only when the theme actually changes.
-    var m = (p.theme && p.theme.motif) || "smoke";
-    if (motifEl.dataset.m === m && motifEl.childNodes.length) return;
-    motifEl.dataset.m = m;
-    var html = "";
-    for (var k = 0; k < MOTIF_COUNT; k++) {
-      // Deterministic spread (no Math.random) so the layout is stable between renders.
-      var x = (k * 37 + 11) % 100, s = 0.6 + ((k * 53) % 70) / 100, d = 9 + (k * 7) % 9, dl = -((k * 13) % 14);
-      html += '<i style="--x:' + x + '%;--s:' + s.toFixed(2) + ';--d:' + d + 's;--dl:' + dl + 's;--r:' + ((k * 47) % 360) + 'deg"></i>';
-    }
-    motifEl.innerHTML = html;
   }
 
-  /* ---------------- full-screen spray ----------------
-     Hero: the real box lifts off the carousel to centre stage, the real bottle slides out of it and a fine mist fills the
-     whole screen. The mist settles as stains that spell out the fragrance's details.
-     Product dialog: a full-screen stage that plays the same box -> bottle -> mist, then inks the details in. */
-  var fx = null, fxT = [], fxSrc = null, fxY = 0, fxRaf = 0, fxGen = 0;
-  // Stain centres as % of the viewport: kept to the margins and corners on wide screens.
-  var FX_POS = {
-    wide:  [[10, 22], [90, 17], [10, 66], [90, 60], [13, 90], [88, 88]],
-    mid:   [[12, 10], [76, 10], [27, 10], [76, 22]],   // tablet: one row in the dialog's image band, clear of the text
-    heroMid: [[19, 32], [81, 32], [19, 50], [81, 50]],   // tablet hero: the carousel's side zones, clear of the headline and the buy row
-    small: [[22, 14], [78, 30], [24, 55], [76, 76]],
-    heroSmall: [[19, 0.33], [81, 0.33], [19, 0.78], [81, 0.78]]   // phone hero: x in %, y as a fraction of the carousel's height, so it clears the headline on any screen height
-  };
-  function fxEl() {
-    if (fx) return fx;
-    fx = document.createElement("div");
-    fx.className = "fx"; fx.setAttribute("aria-hidden", "true");
-    if (hasPopover) fx.setAttribute("popover", "manual");   // top layer: sits above the open <dialog>
-    document.body.appendChild(fx);
-    return fx;
-  }
-  function clearFx() {
-    fxT.forEach(clearTimeout); fxT = [];
-    fxGen++; if (fxRaf) { cancelAnimationFrame(fxRaf); fxRaf = 0; }
-    if (fxSrc) { fxSrc.classList.remove("emerge"); fxSrc = null; }
-    if (!fx) return;
-    if (fx.getAnimations) { try { fx.getAnimations({ subtree: true }).forEach(function (a) { a.cancel(); }); } catch (e) {} }
-    fx.classList.remove("show", "still"); fx.innerHTML = "";
-    if (hasPopover) { try { if (fx.matches(":popover-open")) fx.hidePopover(); } catch (e) {} }
-  }
-  function buildFx(p) {
-    var w = window.innerWidth, pos = w <= 600 ? FX_POS.small : w <= 900 ? (pDlg.open ? FX_POS.mid : FX_POS.heroMid) : FX_POS.wide, n = p.notes || {};
-    if (w <= 600 && !pDlg.open && stageEl) {   // phone hero: anchor the rows to the carousel
-      var sr = stageEl.getBoundingClientRect();
-      pos = FX_POS.heroSmall.map(function (a) { return [a[0], (sr.top + sr.height * a[1]) / window.innerHeight * 100]; });
-    }
-    var items = [[L.top, n.top], [L.heart, n.heart], [L.base, n.base], [L.family, [p.family]], [L.occasions, p.occasions], [L.mood, [p.audience + " · " + p.mood]]];
-    var html = "", k;
-    for (k = 0; k < pos.length; k++) {
-      var list = (items[k][1] || []).slice(0, k < 3 && w > 600 ? 3 : 2).map(esc).join(" · ");
-      html += '<div class="stain" style="--x:' + pos[k][0] + '%;--y:' + pos[k][1] + '%;--n:' + k + '"><b>' + items[k][0] + '</b><span>' + list + '</span></div>';
-    }
-    fx.setAttribute("style", pal(p));
-    fx.innerHTML = html;
-  }
-  function hexRgb(h) {
-    h = String(h).replace("#", ""); if (h.length === 3) h = h.replace(/./g, "$&$&");
-    var v = parseInt(h, 16); return [v >> 16 & 255, v >> 8 & 255, v & 255];
-  }
-  // Fine mist: soft additive puffs that expand and thin out, plus a few bright droplets that arc and fall.
-  function mistRun(cv, nx, ny, rgb, dur, smoke) {   // smoke: slow, wide, faint drift instead of a spray
-    var gen = fxGen;
-    var W = window.innerWidth, H = window.innerHeight, phone = W <= 600, dpr = Math.min(window.devicePixelRatio || 1, phone ? 1.5 : 2);
-    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    var ctx = cv.getContext("2d"); ctx.scale(dpr, dpr);
-    var spr = document.createElement("canvas"); spr.width = spr.height = 64;
-    var sc = spr.getContext("2d"), c = rgb.join(","), g = sc.createRadialGradient(32, 32, 0, 32, 32, 32);
-    g.addColorStop(0, "rgba(" + c + ",1)"); g.addColorStop(.35, "rgba(" + c + ",.45)"); g.addColorStop(1, "rgba(" + c + ",0)");
-    sc.fillStyle = g; sc.fillRect(0, 0, 64, 64);
-    var ps = [], acc = 0, t0 = performance.now(), last = t0, S = Math.max(W, H), cap = phone ? 420 : 900, per = smoke ? 2 : phone ? 12 : 22;
-    function rnd(a, b) { return a + Math.random() * (b - a); }
-    function emit() {
-      if (smoke) { var sa = -Math.PI / 2 + (Math.random() - .5) * 2.4; ps.push({ x: nx + rnd(-W * .16, W * .16), y: ny + rnd(-8, 8), vx: Math.cos(sa) * rnd(.02, .09) * S, vy: Math.sin(sa) * rnd(.02, .07) * S, m: true, s: rnd(54, 110), life: rnd(3.4, 5.4), age: 0, a: rnd(.07, .15) }); return; }
-      var wide = Math.random() < .2, a = -Math.PI / 2 + (Math.random() + Math.random() + Math.random() - 1.5) * (wide ? 1.9 : 1.05), mist = Math.random() < .88;
-      var sp = mist ? rnd(.35, 1.35) * S : rnd(.6, 1.5) * S;
-      ps.push({ x: nx + rnd(-3, 3), y: ny, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, m: mist, s: mist ? rnd(14, 38) : rnd(1.5, 3.4), life: mist ? rnd(1.8, 3.4) : rnd(.7, 1.5), age: 0, a: mist ? rnd(.2, .45) : rnd(.7, 1) });
-    }
-    function frame(now) {
-      if (gen !== fxGen) return;
-      var dt = Math.min(.05, (now - last) / 1000), el = now - t0, i, p, k, u, f, s;
-      last = now;
-      if (el < dur) {
-        if (smoke) { acc += 22 * dt; while (acc >= 1) { acc--; emit(); } }   // time-based, so a fast display does not pile up and burn out to white
-        else for (i = 0; i < per && ps.length < cap; i++) emit();
-      }
-      ctx.clearRect(0, 0, W, H); ctx.globalCompositeOperation = smoke ? "source-over" : "lighter";   // smoke must never add up to white
-      for (i = ps.length - 1; i >= 0; i--) {
-        p = ps[i]; p.age += dt;
-        if (p.age >= p.life) { ps.splice(i, 1); continue; }
-        k = Math.exp(-(p.m ? 2.6 : 1.4) * dt);
-        p.vx *= k; p.vy = p.vy * k + (p.m ? -14 : 260) * dt;   // mist drifts up a touch, droplets fall
-        p.x += p.vx * dt; p.y += p.vy * dt;
-        u = p.age / p.life; f = Math.min(1, p.age / .12) * Math.pow(1 - u, 1.4);
-        ctx.globalAlpha = p.a * f * (smoke ? .8 : 1);
-        if (p.m) { s = p.s * (1 + u * 2.6); ctx.drawImage(spr, p.x - s, p.y - s, s * 2, s * 2); }
-        else { ctx.fillStyle = "rgb(255,244,214)"; ctx.beginPath(); ctx.arc(p.x, p.y, p.s, 0, 6.283); ctx.fill(); }
-      }
-      if (el < dur || ps.length) fxRaf = requestAnimationFrame(frame); else { fxRaf = 0; ctx.clearRect(0, 0, W, H); }
-    }
-    fxRaf = requestAnimationFrame(frame);
-  }
-  function playFx(src, origin, p, wait) {
-    if (!src) return;
-    clearFx(); fxEl();
-    if (!hasPopover) (pDlg.open ? pDlg : document.body).appendChild(fx);
-    buildFx(p); fxY = window.scrollY;
-    if (hasPopover) { try { fx.showPopover(); } catch (e) {} }
-    if (reduceMotion.matches || !fx.animate) {   // no motion: just show the details for a few seconds
-      fx.classList.add("show", "still");
-      fxT.push(setTimeout(clearFx, 6000));
-      return;
-    }
-    var W = window.innerWidth, H = window.innerHeight, phone = W <= 600;
-    var veil = document.createElement("div"), cv = document.createElement("canvas"), st = document.createElement("div");
-    veil.className = "fx-veil"; cv.className = "fx-mist"; st.className = "fxs";
-    var cx = W / 2, cy = phone ? H * .54 : H * .5, rgb = mistRgb(p), E = "cubic-bezier(.22,.8,.2,1)";
-    veil.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 1100, delay: wait, easing: "ease-out", fill: "both" });
-    fxT.push(setTimeout(function () { if (fxSrc) fxSrc.classList.add("emerge"); }, wait + 80));   // the badge bottle leaves the carousel
-    fxSrc = src;
-    if (p.video) {   // a filmed reveal for this fragrance: plays in a portrait frame, then the details ink in
-      var vh = Math.min(H * (phone ? .4 : .78), 760), vw = vh * 9 / 16;
-      if (vw > W * .8) { vw = W * .8; vh = vw * 16 / 9; }
-      st.style.cssText = "width:" + vw + "px;height:" + vh + "px;left:" + (cx - vw / 2) + "px;top:" + (cy - vh / 2) + "px";
-      st.innerHTML = '<video class="fxv" muted playsinline preload="auto" poster="' + esc(p.poster || "") + '" src="' + esc(p.video) + '"></video>';
-      fx.insertBefore(veil, fx.firstChild); fx.appendChild(st);
-      var vid = $("video", st); vid.muted = true;
-      st.animate([{ opacity: 0, transform: "scale(.94)" }, { opacity: 1, transform: "none" }], { duration: 1000, delay: wait, easing: E, fill: "both" });
-      st.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.96)" }], { duration: 1100, delay: wait + 10800, easing: "ease-in", fill: "forwards" });
-      veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1300, delay: wait + 11000, easing: "ease-in", fill: "forwards" });
-      fxT.push(setTimeout(function () { try { vid.currentTime = 0; var pr = vid.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }, wait + 500));
-      fxT.push(setTimeout(function () { fx.classList.add("show"); }, wait + 6000));
-      fxT.push(setTimeout(function () { if (fxSrc) fxSrc.classList.remove("emerge"); }, wait + 11600));
-      fxT.push(setTimeout(clearFx, wait + 12600));
-      return;
-    }
-    // Drawer reveal: the box lifts to centre stage, its sleeve slides up and away, the bottle rises out of the tray onto a glass plinth, smoke curls, mist sprays.
-    var hbx = phone ? H * .26 : Math.min(H * .5, 520), wbx = hbx * p.boxAspect;
-    var o = origin(), s0 = Math.min(1.3, o.h / hbx), home = "translate(" + (o.x - cx) + "px," + (o.y - cy) + "px) scale(" + s0 + ")";
-    var sm = document.createElement("canvas"); sm.className = "fx-mist";
-    st.style.cssText = "width:" + wbx + "px;height:" + hbx + "px;left:" + (cx - wbx / 2) + "px;top:" + (cy - hbx / 2) + "px;" + bv(p);
-    st.innerHTML = '<span class="fxplinth"></span><span class="fxtray"></span><span class="fxb"><img src="' + esc(p.bottle) + '" alt=""></span><img class="fxbox" src="' + esc(p.image) + '" alt="">';
-    fx.insertBefore(cv, fx.firstChild); fx.insertBefore(sm, fx.firstChild); fx.insertBefore(veil, fx.firstChild); fx.appendChild(st);
-    var bt = $(".fxb", st), box = $(".fxbox", st), tray = $(".fxtray", st), pl = $(".fxplinth", st), up = "translateY(-14%) scale(" + Math.max(1, Math.min(1.3, .85 / (p.bottleRatio * .82))).toFixed(3) + ")";
-    veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1300, delay: wait + 9200, easing: "ease-in", fill: "forwards" });
-    st.animate([   // the box lifts off the carousel to centre stage
-      { opacity: 0, transform: home },
-      { opacity: 1, offset: .12 },
-      { opacity: 1, transform: "none" }], { duration: 1300, delay: wait, easing: E, fill: "both" });
-    st.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "scale(.95)" }],
-      { duration: 1100, delay: wait + 8600, easing: "ease-in", fill: "forwards" });
-    box.animate([   // the sleeve slides up off the tray
-      { opacity: 1, transform: "none" },
-      { opacity: 1, transform: "translateY(-80%)", offset: .72 },
-      { opacity: 0, transform: "translateY(-96%)" }], { duration: 1500, delay: wait + 1300, easing: "cubic-bezier(.6,.05,.2,1)", fill: "both" });
-    bt.animate([{ opacity: 0, transform: "scale(.82)" }, { opacity: 1, transform: "scale(.9)" }], { duration: 800, delay: wait + 1300, easing: "ease-out", fill: "both" });
-    bt.animate([{ transform: "scale(.9)" }, { transform: up }], { duration: 1500, delay: wait + 2800, easing: E, fill: "both" });   // the bottle rises out of the tray
-    tray.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "translateY(10%) scale(.96)" }], { duration: 1100, delay: wait + 3100, easing: "ease-in", fill: "both" });
-    pl.animate([{ opacity: 0, transform: "scaleX(.5)" }, { opacity: 1, transform: "none" }], { duration: 1200, delay: wait + 3300, easing: E, fill: "both" });
-    bt.animate([{ transform: up }, { transform: "translateY(-17%) scale(1.3) rotate(-4deg)" }, { transform: up }], { duration: 520, delay: wait + 4500, easing: "ease-in-out" });
-    fxT.push(setTimeout(function () { var r = pl.getBoundingClientRect(); mistRun(sm, r.left + r.width / 2, r.top + r.height * .5, rgb, 5200, true); }, wait + 3300));   // slow smoke around the plinth
-    fxT.push(setTimeout(function () { var r = bt.getBoundingClientRect(); mistRun(cv, r.left + r.width / 2, r.top + r.height * .08, rgb, 1300); }, wait + 4650));   // the spritz
-    fxT.push(setTimeout(function () { fx.classList.add("show"); }, wait + 5200));
-    fxT.push(setTimeout(function () { if (fxSrc) fxSrc.classList.remove("emerge"); }, wait + 9300));
-    fxT.push(setTimeout(clearFx, wait + 10800));
-  }
-  function mistRgb(p) { return hexRgb(p.palette.colors[1]).map(function (v) { return Math.round(v + (255 - v) * .5); }); }
-
-  function reveal(wait) {   // hero carousel
-    var el = $(".cf-item.on", stageEl); if (!el) return;
-    playFx(el, function () { var r = $(".cf-box", el).getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, h: r.height }; }, P[cf.i], wait);
-  }
-  function revealDialog(p, wait) {   // product details: box and bottle play in, mist sprays, then the details ink in
-    var pd = $(".pd", pDlg); if (!pd) return;
-    clearFx();
-    $$(".pd-info > *", pd).forEach(function (el, i) { el.style.setProperty("--i", i); });
-    pd.classList.remove("play");
-    if (reduceMotion.matches) return;
-    void pd.offsetWidth; pd.classList.add("play");
-    var pv = $(".pd-vid", pd);
-    if (pv) { try { pv.currentTime = 0; var pr = pv.play(); if (pr && pr.catch) pr.catch(function () {}); } catch (e) {} }
-    fxEl(); fx.setAttribute("style", pal(p));
-    if (!hasPopover) pDlg.appendChild(fx);
-    var cv = document.createElement("canvas"); cv.className = "fx-mist"; fx.appendChild(cv);
-    if (hasPopover) { try { fx.showPopover(); } catch (e) {} }
-    fxT.push(setTimeout(function () {
-      var b = $(".pd-stack .bt", pd); if (!b) return;
-      var r = b.getBoundingClientRect();
-      mistRun(cv, r.left + r.width / 2, r.top + r.height * .08, mistRgb(p), 1300);
-    }, wait + 2500));
-    fxT.push(setTimeout(clearFx, wait + 6500));
-  }
-  window.addEventListener("scroll", function () {   // hero spray: drop it once the hero has scrolled away
-    if (fx && fxSrc && !pDlg.open && Math.abs(window.scrollY - fxY) > 80) clearFx();
-  }, { passive: true });
-
-  function go(i, play) {
+  function go(i) {
     var next = ((i % cf.n) + cf.n) % cf.n;
-    if (next === cf.i) { if (play) reveal(0); return; }
-    cf.i = next; layout(); panel(); theme(true);
-    if (play) reveal(450); else clearFx();
+    if (next === cf.i) return;
+    cf.i = next; layout(); panel(); theme();
   }
 
   function initHero() {
     if (!stageEl) return;
     buildHero();
-    $("#cfPrev").addEventListener("click", function () { go(cf.i - 1, true); });
-    $("#cfNext").addEventListener("click", function () { go(cf.i + 1, true); });
-    dotsEl.addEventListener("click", function (e) { var d = e.target.closest(".cf-dot"); if (d) go(+d.dataset.i, true); });
-    panelEl.addEventListener("click", function (e) { if (e.target.closest("[data-spritz]")) reveal(0); });
+    $("#cfPrev").addEventListener("click", function () { go(cf.i - 1); });
+    $("#cfNext").addEventListener("click", function () { go(cf.i + 1); });
+    dotsEl.addEventListener("click", function (e) { var d = e.target.closest(".cf-dot"); if (d) go(+d.dataset.i); });
 
     // Keyboard: arrows move the carousel; focus follows the centre item.
     stageEl.addEventListener("keydown", function (e) {
       var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
       if (e.key === "Home") d = -cf.i; else if (e.key === "End") d = cf.n - 1 - cf.i;
       if (!d) return;
-      e.preventDefault(); go(cf.i + d, true);
+      e.preventDefault(); go(cf.i + d);
       var on = $(".cf-item.on", stageEl); if (on) on.focus({ preventScroll: true });
     });
 
@@ -790,7 +591,7 @@
       if (!cf.drag || e.pointerId !== id) return;
       var dx = e.clientX - x0; cf.drag = false;
       stageEl.classList.remove("dragging"); stageEl.style.setProperty("--drag", "0px");
-      if (cf.moved && Math.abs(dx) > 40) go(cf.i + (dx < 0 ? 1 : -1), true);
+      if (cf.moved && Math.abs(dx) > 40) go(cf.i + (dx < 0 ? 1 : -1));
       setTimeout(function () { cf.moved = false; }, 0);
     }
     stageEl.addEventListener("pointerup", endDrag);
@@ -800,7 +601,7 @@
     stageEl.addEventListener("click", function (e) {
       var it = e.target.closest(".cf-item"); if (!it || cf.moved) return;
       var i = +it.dataset.i;
-      if (i === cf.i) openProduct(P[i].id); else go(i, true);
+      if (i === cf.i) openProduct(P[i].id); else go(i);
     });
 
     // Horizontal wheel / trackpad swipe (vertical wheel keeps scrolling the page).
@@ -809,7 +610,7 @@
       if (Math.abs(e.deltaX) <= Math.abs(e.deltaY) || Math.abs(e.deltaX) < 8) return;
       e.preventDefault();
       var now = Date.now(); if (now - wheelLock < 420) return;
-      wheelLock = now; go(cf.i + (e.deltaX > 0 ? 1 : -1), true);
+      wheelLock = now; go(cf.i + (e.deltaX > 0 ? 1 : -1));
     }, { passive: false });
   }
 
@@ -826,7 +627,6 @@
       }
       return;
     }
-    if (e.target.closest("[data-fx-replay]")) { if (pdCur) revealDialog(pdCur, 0); return; }
     if ((t = e.target.closest("[data-open]"))) { openProduct(t.dataset.open); return; }
     if ((t = e.target.closest("[data-inc]"))) { add(t.dataset.inc, 1); return; }
     if ((t = e.target.closest("[data-dec]"))) {
@@ -837,8 +637,8 @@
     if ((t = e.target.closest("[data-quiz-pick]"))) { qAns.push(t.dataset.quizPick); renderQuiz(); return; }
     if (e.target.closest("[data-quiz-back]")) { qAns.pop(); renderQuiz(); return; }
     if (e.target.closest("[data-quiz-restart]")) { qAns = []; renderQuiz(); return; }
-    if (e.target.closest("[data-close]")) { clearFx(); e.target.closest("dialog").close(); return; }
-    if (e.target.tagName === "DIALOG") { clearFx(); e.target.close(); return; }   // backdrop click
+    if (e.target.closest("[data-close]")) { e.target.closest("dialog").close(); return; }
+    if (e.target.tagName === "DIALOG") { e.target.close(); return; }   // backdrop click
     var pl = e.target.closest("[data-page]");
     if (pl) { e.preventDefault(); if (!(B.orderApiUrl && pl.getAttribute("data-page") === "contact")) openPage(pl.getAttribute("data-page")); return; }   // with the shop admin on, shop.js shows its own contact form
     if (e.target.closest("[data-soon]")) { e.preventDefault(); toast(L.pageSoon); }
@@ -959,8 +759,7 @@
     if (!w) location.href = url;   // popup blocked: navigate instead
   });
   $("#productBody").addEventListener("scroll", function () { pDlg.classList.toggle("scrolled", this.scrollTop > 40); }, { passive: true });   // dark fade behind the close button once content scrolls under it
-  pDlg.addEventListener("cancel", clearFx);   // Esc
-  pDlg.addEventListener("close", function () { clearFx(); if (lastFocus && lastFocus.focus) lastFocus.focus(); });
+  pDlg.addEventListener("close", function () { if (lastFocus && lastFocus.focus) lastFocus.focus(); });
 
   // Nav: mobile menu, header solid on scroll, active link
   var menuBtn = $("#menuBtn"), nav = $("#nav");
