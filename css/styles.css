@@ -761,3 +761,26 @@ h1{line-height:.98}
 .lb-count{position:absolute;bottom:1rem;left:0;right:0;text-align:center;font-size:.85rem;color:var(--muted-dark);margin:0}
 .help-btn{display:none}
 @media (min-width:900px){.help-btn{position:fixed;right:1.4rem;bottom:1.4rem;z-index:55;display:inline-flex;align-items:center;gap:.5rem;padding:.8rem 1.2rem;border-radius:999px;background:var(--ink);color:var(--ivory);border:1px solid var(--frame-dark);font:600 .74rem/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;box-shadow:0 12px 30px -12px rgba(0,0,0,.6);transition:transform .25s var(--ease),border-color .25s}.help-btn:hover{transform:translateY(-2px);border-color:var(--gold);color:var(--gold)}}
+
+/* ---------- responsive polish ---------- */
+/* promise strip: four across on tablet and up, two by two below; labels stay readable */
+.promise ul{grid-template-columns:repeat(4,1fr)}
+@media (max-width:760px){.promise ul{grid-template-columns:1fr 1fr}}
+@media (max-width:640px){.promise b{font-size:.74rem;letter-spacing:.08em}}
+/* tablet: keep the hero eyebrow inside the frame (same inset the phone layout uses) */
+@media (max-width:900px){.hero::before{inset:76px 14px 14px}}
+/* phone cards: price on one line, button can shrink */
+.card-foot .price{white-space:nowrap}
+@media (max-width:480px){
+  .card-foot{gap:.7rem}
+  .card-foot .btn{padding-inline:.9rem;letter-spacing:.1em;flex:1 1 auto;min-width:0}
+}
+/* phone scent-family chips: wrap instead of a clipped row with a scrollbar */
+@media (max-width:600px){
+  .tabs{flex-wrap:wrap;overflow:visible}
+}
+/* cards: the price and button never spill out of a narrow card */
+.card-foot{flex-wrap:wrap}
+@media (min-width:901px) and (max-width:1240px){.card-foot .btn{padding-inline:.85rem;letter-spacing:.08em;font-size:.74rem}}
+/* the help button only floats where it does not cover the cards' buttons */
+@media (min-width:900px) and (max-width:1199px){.help-btn{display:none}}
