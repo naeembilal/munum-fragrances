@@ -148,7 +148,7 @@
   /* ---------------- product cards ---------------- */
   function priceInner(p) {
     var s = curSize(p);
-    return orderable(s) ? money(s.price) + (s.priceIsPlaceholder ? "<small>Placeholder price*</small>" : "") : L.comingSoon;
+    return orderable(s) ? money(s.price) : L.comingSoon;
   }
   function priceHTML(p) { return '<span class="price" data-price-for="' + p.id + '">' + priceInner(p) + "</span>"; }
   function sizeChips(p) {
@@ -218,7 +218,6 @@
             '<button class="btn add" type="button" data-id="' + p.id + '">' + esc(L.addToCart) + '</button></div>' +
         '</div></article>';
     }).join("");
-    $("#priceNote").hidden = !P.some(function (p) { return p.priceIsPlaceholder; });
   }
 
   /* ---------------- product dialog ---------------- */
@@ -268,14 +267,14 @@
   /* ---------------- cart drawer ---------------- */
   var cDlg = $("#cartDialog");
   function renderCart() {
-    var ids = Object.keys(cart), box = $("#cartItems"), sub = 0, ph = false;
+    var ids = Object.keys(cart), box = $("#cartItems"), sub = 0;
     if (!ids.length) {
       box.innerHTML = '<div class="empty"><b>Your cart is empty</b>Discover a fragrance to begin.</div>';
     } else {
       box.innerHTML = ids.map(function (id) {
         var it = parseKey(id); if (!it) return "";
         var p = it.p, s = it.s, q = cart[id], line = s.price * q, nm = esc(p.name) + " " + s.ml + " ml";
-        sub += line; if (s.priceIsPlaceholder) ph = true;
+        sub += line;
         return '<div class="line-item" style="' + grad(p) + '">' +
           '<div class="th" style="background:linear-gradient(145deg,var(--a1),var(--a2),var(--a3))"><img src="' + esc(p.image) + '" alt=""></div>' +
           '<div><b>' + esc(p.name) + '</b><small>' + esc(s.label) + '</small>' +
@@ -286,7 +285,6 @@
       }).join("");
     }
     $("#cartSubtotal").textContent = money(sub);
-    $("#cartPriceNote").hidden = !ph;
     var dn = $("#cartDeliveryNote"); dn.textContent = B.deliveryNote || ""; dn.hidden = !B.deliveryNote;
     var pn = $("#cartPayNote"); pn.textContent = B.paymentNote || ""; pn.hidden = !B.paymentNote;
     $("#checkoutBtn").disabled = !ids.length;
@@ -768,13 +766,13 @@
     if (API) { openOrder(); return; }
     var num = String(B.whatsappNumber || "").replace(/\D/g, "");
     if (!num) { toast(L.waNotSet, true); return; }
-    var sub = 0, ph = false;
+    var sub = 0;
     var lines = Object.keys(cart).map(parseKey).filter(Boolean).map(function (it) {
-      var q = cart[it.key]; sub += it.s.price * q; if (it.s.priceIsPlaceholder) ph = true;
+      var q = cart[it.key]; sub += it.s.price * q;
       return "• " + it.p.name + " (" + it.s.label + ") × " + q + " — " + money(it.s.price * q);
     });
     var msg = L.waIntro.replace("{name}", B.name) + "\n" + lines.join("\n") +
-      "\n\n" + L.waSubtotal + ": " + money(sub) + (ph ? " " + L.waPending : "") +
+      "\n\n" + L.waSubtotal + ": " + money(sub) +
       "\n\n" + L.waFooter;
     var url = "https://wa.me/" + num + "?text=" + encodeURIComponent(msg);
     track("whatsapp_order_click", { ga: { currency: curCode(), value: sub }, fb: "Lead", fbp: { value: sub, currency: curCode() } });
@@ -853,8 +851,6 @@
       $("#heroEyebrow").innerHTML = eb.map(function (t) { return "<span>" + esc(t) + "</span>"; })
         .join('<span class="sep" aria-hidden="true">&middot;</span>');
     }
-    var pn = SITE.collection && SITE.collection.priceNote;
-    if (pn) $("#priceNote").textContent = pn;
     var f = SITE.footer || {};
     (f.social || []).forEach(function (x) {
       var a = $('.social a[aria-label="' + x.label + '"]');
