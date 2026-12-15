@@ -806,3 +806,5 @@ h1{line-height:.98}
   .hero{--w:clamp(180px,min(25vw,21.5svh),290px)}
   .hero-head{margin-bottom:1.6rem}
 }
+/* the order form and its thank-you panel use display:flex/block, which beats the hidden attribute: keep them hidden when asked */
+.order-form[hidden],.order-done[hidden]{display:none}
