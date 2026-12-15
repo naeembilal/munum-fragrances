@@ -99,9 +99,9 @@
       if (tag) tag.textContent = JSON.stringify({ "@context": "https://schema.org", "@graph": [org].concat(items) });
     } catch (e) { /* structured data is optional */ }
     var s = document.createElement("script");
-    s.src = "js/app.js?v=20261215a";
+    s.src = "js/app.js?v=20261215b";
     // Shop-admin features (menus, banners, redirects, contact form) load after the page is ready, and only matter when orderApiUrl is set.
-    if (settings.orderApiUrl) s.onload = function () { var x = document.createElement("script"); x.src = "js/shop.js?v=20261215a"; x.onload = function () { var y = document.createElement("script"); y.src = "js/shop-extras.js?v=20261215a"; document.body.appendChild(y); }; document.body.appendChild(x); };
+    if (settings.orderApiUrl) s.onload = function () { var x = document.createElement("script"); x.src = "js/shop.js?v=20261215b"; x.onload = function () { var y = document.createElement("script"); y.src = "js/shop-extras.js?v=20261215b"; document.body.appendChild(y); }; document.body.appendChild(x); };
     document.body.appendChild(s);
   }).catch(fail);
 })();
