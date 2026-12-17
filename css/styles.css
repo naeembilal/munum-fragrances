@@ -817,3 +817,8 @@ h1{line-height:.98}
 .subtotal.saving b{color:var(--gold)}
 .subtotal.after{padding-top:.6rem;border-top:1px solid rgba(255,255,255,.14)}
 .subtotal.after b{font-size:1.5rem}
+
+/* crossed-out regular price */
+.price .was{font-weight:500;font-size:.8em;color:var(--muted);text-decoration:line-through;margin-right:.35rem;white-space:nowrap}
+.cf-buy .price .was{color:rgba(246,241,233,.55)}
+.line-end .was{display:block;font:500 .8rem/1 var(--sans);color:var(--muted);text-decoration:line-through;margin-bottom:.3rem}
