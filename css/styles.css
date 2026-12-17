@@ -915,3 +915,14 @@ input[type=file]::file-selector-button:hover{background:var(--gold-deep);border-
   .ss-slide{aspect-ratio:auto;min-height:0;height:min(60vw,max(48vw,calc(100svh - var(--hh))))}
   html.pre-slider main::before{aspect-ratio:auto;max-height:none;height:min(60vw,max(48vw,calc(100svh - 76px)))}
 }
+/* Wide, short windows (a laptop with a bookmarks bar, an ultrawide): the slider keeps to the first screen, never taller than it. When the window is wider than the picture's 16:9 the whole picture is shown (nothing cropped) and a blurred copy of it fills the sides. */
+@media (min-width:641px){
+  .ss-slide{height:min(60vw,max(420px,calc(100svh - var(--hh))))}
+  html.pre-slider main::before{height:min(60vw,max(420px,calc(100svh - 76px)))}
+}
+@media (min-width:641px) and (min-aspect-ratio:39/20){
+  .ss-slide{background:var(--ink)}
+  .ss-slide::before{content:"";position:absolute;inset:-30px;background:var(--ss-bg) center/100% 100%;filter:blur(60px)}
+  .ss-slide picture{position:relative;z-index:0}
+  .ss-media{object-fit:contain}
+}
