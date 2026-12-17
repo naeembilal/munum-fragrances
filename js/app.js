@@ -146,9 +146,14 @@
   }
 
   /* ---------------- product cards ---------------- */
+  /* The crossed-out regular price, only when the shop has set one that is higher than the selling price. */
+  function wasHTML(s) {
+    return s.compareAt > s.price ? '<s class="was"><span class="vh">Regular price </span>' + money(s.compareAt) + '</s> ' : "";
+  }
   function priceInner(p) {
     var s = curSize(p);
-    return orderable(s) ? money(s.price) : L.comingSoon;
+    if (!orderable(s)) return L.comingSoon;
+    return wasHTML(s) + money(s.price);
   }
   function priceHTML(p) { return '<span class="price" data-price-for="' + p.id + '">' + priceInner(p) + "</span>"; }
   function sizeChips(p) {
@@ -291,7 +296,7 @@
             '<div class="qty"><button type="button" data-dec="' + id + '" aria-label="Decrease quantity of ' + nm + '">&minus;</button>' +
             '<span aria-live="polite">' + q + '</span>' +
             '<button type="button" data-inc="' + id + '" aria-label="Increase quantity of ' + nm + '">+</button></div></div>' +
-          '<div class="line-end">' + money(line) + '<button class="rm" type="button" data-rm="' + id + '" aria-label="Remove ' + nm + ' from cart">' + esc(L.remove) + '</button></div></div>';
+          '<div class="line-end">' + (s.compareAt > s.price ? '<s class="was">' + money(s.compareAt * q) + '</s>' : '') + money(line) + '<button class="rm" type="button" data-rm="' + id + '" aria-label="Remove ' + nm + ' from cart">' + esc(L.remove) + '</button></div></div>';
       }).join("");
     }
     $("#cartSubtotal").textContent = money(sub);
