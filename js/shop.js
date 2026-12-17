@@ -56,6 +56,83 @@
     addContactLink();
   }).catch(addContactLink);
 
+  /* ---- banner slider: pictures or short silent clips, set in the admin (Banners, position "Slider") ---- */
+  function el(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
+  function buildSlider(items) {
+    var root = el("section", "shop-slider"); root.setAttribute("aria-roledescription", "carousel"); root.setAttribute("aria-label", "Offers");
+    if (items.some(function (b) { return b.mobile_image && safeUrl(b.mobile_image); })) root.classList.add("has-mob");
+    var track = el("div", "ss-track"); track.setAttribute("aria-live", "off"); root.appendChild(track);
+    var slideEls = items.map(function (b, i) {
+      var s = el("div", "ss-slide"); s.setAttribute("role", "group"); s.setAttribute("aria-roledescription", "slide"); s.setAttribute("aria-label", (i + 1) + " of " + items.length);
+      var media;
+      if (b.video && safeUrl(b.video)) {
+        media = el("video", "ss-media"); media.muted = true; media.loop = true; media.playsInline = true; media.preload = i ? "none" : "metadata";
+        media.setAttribute("muted", ""); media.setAttribute("playsinline", ""); media.setAttribute("aria-hidden", "true"); media.tabIndex = -1;
+        if (safeUrl(b.image)) media.poster = b.image;
+        var src = el("source"); src.src = b.video; media.appendChild(src);
+      } else {
+        media = document.createElement("picture");
+        if (b.mobile_image && safeUrl(b.mobile_image)) { var so = el("source"); so.media = "(max-width:640px)"; so.srcset = b.mobile_image; media.appendChild(so); }
+        var im = el("img", "ss-media"); im.src = b.image; im.alt = b.show_text === false ? b.title : ""; im.decoding = "async"; if (i) im.loading = "lazy";
+        media.appendChild(im);
+      }
+      s.appendChild(media);
+      var showText = b.show_text !== false, btn = b.link && b.button_text ? link(b.button_text, b.link) : null;
+      if (showText || btn) {
+        var copy = el("div", "ss-copy");
+        if (showText) {
+          var box = el("div", "ss-text"); box.appendChild(el("h2", "", b.title));
+          if (b.subtitle) box.appendChild(el("p", "", b.subtitle));
+          copy.appendChild(box);
+        }
+        if (btn) { btn.className = "btn btn-gold ss-btn"; copy.appendChild(btn); }
+        s.appendChild(copy);
+      }
+      var hit = b.link && link(b.title, b.link);      // the whole banner is tappable
+      if (hit) { hit.className = "ss-hit"; hit.textContent = ""; hit.setAttribute("aria-label", b.title); if (btn) { hit.tabIndex = -1; hit.setAttribute("aria-hidden", "true"); } s.appendChild(hit); }
+      track.appendChild(s); return s;
+    });
+    if (items.length < 2) { startVideo(slideEls[0]); return root; }
+
+    var cur = 0, timer = null, paused = false, userPaused = false;
+    var prev = el("button", "ss-arrow ss-prev", "‹"), next = el("button", "ss-arrow ss-next", "›");
+    prev.type = next.type = "button"; prev.setAttribute("aria-label", "Previous offer"); next.setAttribute("aria-label", "Next offer");
+    var bar = el("div", "ss-bar"), dots = el("div", "ss-dots");
+    var dotEls = items.map(function (b, i) { var d = el("button", "ss-dot"); d.type = "button"; d.setAttribute("aria-label", "Show offer " + (i + 1)); d.addEventListener("click", function () { go(i, true); }); dots.appendChild(d); return d; });
+    var pause = el("button", "ss-pause"); pause.type = "button"; pause.setAttribute("aria-label", "Pause the slideshow");
+    bar.appendChild(dots); bar.appendChild(pause); root.appendChild(prev); root.appendChild(next); root.appendChild(bar);
+
+    function startVideo(s) { var v = s && s.querySelector("video"); if (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
+    function show(i) {
+      cur = i;
+      slideEls.forEach(function (s, k) { var v = s.querySelector("video"); if (v && k !== i) v.pause(); });
+      dotEls.forEach(function (d, k) { if (k === i) d.setAttribute("aria-current", "true"); else d.removeAttribute("aria-current"); });
+      startVideo(slideEls[i]);
+    }
+    function go(i, byUser) {
+      i = (i + items.length) % items.length;
+      if (byUser) { userPaused = true; sync(); }
+      track.scrollTo({ left: i * track.clientWidth, behavior: window.matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" });
+      show(i);
+    }
+    prev.addEventListener("click", function () { go(cur - 1, true); });
+    next.addEventListener("click", function () { go(cur + 1, true); });
+    track.addEventListener("scroll", function () {       // a swipe or an arrow: follow the slide that is now showing
+      var i = Math.round(track.scrollLeft / track.clientWidth); if (i !== cur && i >= 0 && i < items.length) show(i);
+    }, { passive: true });
+    track.addEventListener("touchstart", function () { userPaused = true; sync(); }, { passive: true });
+    function tick() { if (!paused && !userPaused && !document.hidden) go(cur + 1, false); }
+    function sync() { clearInterval(timer); timer = null; pause.classList.toggle("is-off", userPaused); pause.setAttribute("aria-label", userPaused ? "Play the slideshow" : "Pause the slideshow"); if (!userPaused && !reduced) timer = setInterval(tick, 6000); }
+    pause.addEventListener("click", function () { userPaused = !userPaused; sync(); });
+    root.addEventListener("mouseenter", function () { paused = true; }); root.addEventListener("mouseleave", function () { paused = false; });
+    root.addEventListener("focusin", function () { paused = true; }); root.addEventListener("focusout", function () { paused = false; });
+    window.addEventListener("resize", function () { track.scrollTo({ left: cur * track.clientWidth, behavior: "auto" }); });
+    var reduced = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
+    if (reduced) userPaused = true;
+    sync(); show(0);
+    return root;
+  }
+
   /* ---- banners ---- */
   get("/api/banners").then(function (list) {
     var strip = list.filter(function (b) { return b.position === "strip"; })[0];
@@ -65,8 +142,10 @@
       if (a) bar.appendChild(a); else bar.textContent = strip.title;
       document.body.insertBefore(bar, document.body.firstChild); document.documentElement.classList.add("has-strip");
     }
-    var blocks = list.filter(function (b) { return b.position !== "strip"; });
     var before = $("#collection");
+    var slides = list.filter(function (b) { return b.position === "hero" && b.image && safeUrl(b.image); });
+    var blocks = list.filter(function (b) { return b.position === "promo"; });
+    if (slides.length && before) before.parentNode.insertBefore(buildSlider(slides), before);
     if (blocks.length && before) {
       var sec = document.createElement("section"); sec.className = "shop-banners"; sec.setAttribute("aria-label", "Offers");
       blocks.forEach(function (b) {
@@ -75,7 +154,7 @@
         var box = document.createElement("div");
         var h = document.createElement("h2"); h.textContent = b.title; box.appendChild(h);
         if (b.subtitle) { var p = document.createElement("p"); p.textContent = b.subtitle; box.appendChild(p); }
-        var l = b.link && link("Shop now", b.link); if (l) { l.className = "btn btn-gold"; box.appendChild(l); }
+        var l = b.link && link(b.button_text || "Shop now", b.link); if (l) { l.className = "btn btn-gold"; box.appendChild(l); }
         card.appendChild(box); sec.appendChild(card);
       });
       before.parentNode.insertBefore(sec, before);
