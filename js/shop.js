@@ -74,6 +74,9 @@
       } else {
         media = document.createElement("picture");
         if (b.mobile_image && safeUrl(b.mobile_image)) { var so = el("source"); so.media = "(max-width:640px)"; so.srcset = b.mobile_image; media.appendChild(so); }
+        if (/-full\.webp(\?|$)/.test(String(b.image || "")) && safeUrl(b.image)) {      // wide, short windows get the 2.4:1 version of the same banner, so it spans the full width
+          var sw = el("source"); sw.media = "(min-width:641px) and (min-aspect-ratio:19/10)"; sw.srcset = String(b.image).replace(/-full\.webp/, "-wide.webp"); media.appendChild(sw); s.classList.add("has-wide");
+        }
         var im = el("img", "ss-media"); im.src = b.image; im.alt = b.show_text === false ? b.title : ""; im.decoding = "async"; if (i) im.loading = "lazy";
         media.appendChild(im);
         // wide, short windows show the whole picture (see .ss-slide::before in styles.css), with a blurred copy filling the sides
