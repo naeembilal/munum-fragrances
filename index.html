@@ -25,11 +25,11 @@
 <link rel="preload" href="assets/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/bottles/she-rules.webp" as="image" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="css/styles.css?v=20261215q">
-<link rel="preload" href="js/app.js?v=20261215q" as="script">
+<link rel="stylesheet" href="css/styles.css?v=20261215r">
+<link rel="preload" href="js/app.js?v=20261215r" as="script">
 <script>/* start the content downloads now, in parallel with the stylesheet; js/data.js picks these up */window.__pre={};["settings","site","products","families","pages"].forEach(function(n){window.__pre[n]=fetch("content/"+n+".json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(n+".json: HTTP "+r.status);return r.json()}).catch(function(e){if(n==="pages")return{pages:[]};throw e})});</script>
 <script type="application/ld+json" id="ldData">{"@context":"https://schema.org","@type":"Organization","name":"Munum Fragrances","url":"https://munumfragrances.com/","logo":"https://munumfragrances.com/assets/logo-mark.png"}</script>
-<script src="js/data.js?v=20261215q" defer></script>
+<script src="js/data.js?v=20261215r" defer></script>
 </head>
 <body>
 <a class="skip" href="#collection">Skip to the collection</a>
@@ -256,6 +256,8 @@
   <div class="drawer-body" id="cartItems"></div>
   <div class="drawer-foot">
     <div class="subtotal"><span data-c="ui.subtotal">Subtotal</span><b id="cartSubtotal">PKR 0</b></div>
+    <div class="subtotal saving" id="cartSavingRow" hidden><span id="cartSavingLabel">You save</span><b id="cartSaving">PKR 0</b></div>
+    <div class="subtotal after" id="cartAfterRow" hidden><span>Total after saving</span><b id="cartAfter">PKR 0</b></div>
     <p class="fine" id="cartDeliveryNote" hidden></p>
     <p class="fine" id="cartPayNote" hidden></p>
     <button class="btn btn-gold block" type="button" id="checkoutBtn" data-c="ui.checkout">Place order</button>

@@ -25,7 +25,7 @@
 
   var cat, features = {}, pickup = null;
   function catalogue() { return cat || (cat = get("/api/catalogue")); }
-  var cfg = get("/api/config").then(function (c) { features = c.features || {}; pickup = c.pickup || null; return c; }).catch(function () { return {}; });
+  var cfg = get("/api/config").then(function (c) { features = c.features || {}; pickup = c.pickup || null; window.munumDeals = c.auto_discounts || []; document.dispatchEvent(new CustomEvent("munum:deals")); return c; }).catch(function () { return {}; });
 
   /* ---------------- checkout: delivery or pickup, discount code, gift card, referral code ---------------- */
   var form = $("#orderForm"), lastDigitalOnly = false;

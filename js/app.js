@@ -266,6 +266,16 @@
 
   /* ---------------- cart drawer ---------------- */
   var cDlg = $("#cartDialog");
+  /* Same rule as the shop: the best live percent deal whose minimum the subtotal reaches, rounded down. */
+  function saving(sub) {
+    var best = { amount: 0, pct: 0 };
+    (window.munumDeals || []).forEach(function (d) {
+      var pct = Math.min(100, +d.percent || 0), amt = Math.floor(sub * pct / 100);
+      if (pct > 0 && sub >= (+d.min_subtotal || 0) && amt > best.amount) best = { amount: Math.min(amt, sub), pct: pct };
+    });
+    return best;
+  }
+  document.addEventListener("munum:deals", function () { renderCart(); });
   function renderCart() {
     var ids = Object.keys(cart), box = $("#cartItems"), sub = 0;
     if (!ids.length) {
@@ -285,6 +295,9 @@
       }).join("");
     }
     $("#cartSubtotal").textContent = money(sub);
+    var sv = saving(sub);   // the automatic discount the shop will apply to this order
+    $("#cartSavingRow").hidden = $("#cartAfterRow").hidden = !(sv.amount > 0);
+    if (sv.amount > 0) { $("#cartSaving").textContent = "\u2212 " + money(sv.amount); $("#cartSavingLabel").textContent = "You save (" + sv.pct + "% off)"; $("#cartAfter").textContent = money(sub - sv.amount); }
     var dn = $("#cartDeliveryNote"); dn.textContent = B.deliveryNote || ""; dn.hidden = !B.deliveryNote;
     var pn = $("#cartPayNote"); pn.textContent = B.paymentNote || ""; pn.hidden = !B.paymentNote;
     $("#checkoutBtn").disabled = !ids.length;
@@ -747,7 +760,7 @@
         cart = {}; saveCart(); renderCart(); updateCount();
         oForm.hidden = true; oForm.reset(); $("#orderDone").hidden = false;
         var b = res.body, owed = b.toPay != null ? b.toPay : b.total;
-        $("#orderDoneMsg").textContent = "Your order " + b.order + " is placed. Total " + money(b.total) +
+        $("#orderDoneMsg").textContent = "Your order " + b.order + " is placed. Total " + money(b.total) + (b.discount > 0 ? " (you saved " + money(b.discount) + ")" : "") +
           (b.paidWithGiftCard ? ", " + money(b.paidWithGiftCard) + " paid by gift card" : "") +
           (owed > 0 ? ". " + money(owed) + " to pay on delivery or pickup" : ". Nothing more to pay") + ". We will contact you to confirm.";
         document.dispatchEvent(new CustomEvent("munum:order-placed", { detail: b }));
