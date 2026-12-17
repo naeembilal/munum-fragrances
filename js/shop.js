@@ -65,6 +65,7 @@
     var slideEls = items.map(function (b, i) {
       var s = el("div", "ss-slide"); s.setAttribute("role", "group"); s.setAttribute("aria-roledescription", "slide"); s.setAttribute("aria-label", (i + 1) + " of " + items.length);
       var media;
+      if (b.mobile_image && safeUrl(b.mobile_image)) s.classList.add("has-m");
       if (b.video && safeUrl(b.video)) {
         media = el("video", "ss-media"); media.muted = true; media.loop = true; media.playsInline = true; media.preload = i ? "none" : "metadata";
         media.setAttribute("muted", ""); media.setAttribute("playsinline", ""); media.setAttribute("aria-hidden", "true"); media.tabIndex = -1;
