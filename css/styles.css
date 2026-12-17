@@ -883,3 +883,21 @@ html.pre-slider main::before{content:"";display:block;box-sizing:content-box;pad
 .ss-bar{left:50%;right:auto;transform:translateX(-50%);width:max-content;gap:.25rem;padding:.2rem .6rem;border-radius:999px;background:rgba(14,13,12,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .ss-dots{background:none;padding:0}
 .ss-pause{border-color:transparent;background:none}
+/* ---- layout pass: gaps and crowding on desktop, tablet and phone ---- */
+/* slider arrows: smaller and nearer the edge so they never sit on the banner words; on tablets people swipe */
+.ss-arrow{width:36px;height:36px;font-size:1.4rem}
+.ss-prev{left:12px}.ss-next{right:12px}
+@media (max-width:1099px){.ss-arrow{display:none}}
+/* the opening section follows the slider, so it no longer has to fill a whole screen */
+.shop-slider + .hero{min-height:0;padding-bottom:64px}
+/* scent-family thumbnails: five across on tablets, centred pairs on phones (no lonely last card) */
+@media (max-width:1099px){.mini-list{grid-template-columns:repeat(5,minmax(0,1fr));gap:.8rem}}
+@media (max-width:640px){
+  .mini-list{display:flex;flex-wrap:wrap;justify-content:center;gap:1rem}
+  .mini{flex:0 0 calc(50% - .5rem)}
+  .section{padding:3.75rem 0}
+  /* hero buy row: price on its own line, then two buttons side by side, no wrapped button text */
+  .cf-buy .price{flex:0 0 100%;text-align:center}
+  .cf-buy .btn{white-space:nowrap;padding-inline:.9rem}
+}
+@media (max-width:480px){.sticky-cta .btn{white-space:nowrap;padding-inline:.6rem;letter-spacing:.1em;font-size:.78rem}}
