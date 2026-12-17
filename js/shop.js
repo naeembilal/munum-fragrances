@@ -130,6 +130,8 @@
     window.addEventListener("resize", function () { track.scrollTo({ left: cur * track.clientWidth, behavior: "auto" }); });
     var reduced = window.matchMedia("(prefers-reduced-motion:reduce)").matches;
     if (reduced) userPaused = true;
+    function warm() { slideEls.forEach(function (s) { var im = s.querySelector("img"); if (im) { im.loading = "eager"; if (im.decode) im.decode().catch(function () {}); } }); }   // fetch the other pictures once the page is done, so a swipe never lands on a blank slide
+    if (document.readyState === "complete") setTimeout(warm, 300); else window.addEventListener("load", function () { setTimeout(warm, 300); });
     sync(); show(0);
     return root;
   }
