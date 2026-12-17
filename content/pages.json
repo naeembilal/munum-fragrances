@@ -11,6 +11,7 @@
         "**What is Extrait de Parfum?** It is the most concentrated form of perfume, so a little goes a long way and it lingers on the skin.",
         "**Where is it made?** Every Munum fragrance is crafted and made in Pakistan.",
         "**Is there anything I should know before using it?** For external use only. Flammable until dry, keep away from flames and heat, and avoid spraying in the eyes.",
+        "**Can I return or exchange my order?** Yes, within 7 days of receiving it. See Returns for when and how.",
         "**How do I reach you?** Message us on WhatsApp or Instagram. The links are under Contact us."
       ]
     },
@@ -26,7 +27,13 @@
       "id": "returns",
       "label": "Returns",
       "title": "Returns",
-      "body": []
+      "body": [
+        "We want you to be happy with your Munum fragrance. If something is not right, message us on WhatsApp within 7 days of receiving your order and we will put it right.",
+        "**When you can return or exchange.** Your parcel arrived damaged, leaking or broken. You received the wrong fragrance or size. The bottle is faulty, for example the spray does not work. Something is missing from your order. You changed your mind and the bottle is still sealed, unopened and unused in its original box.",
+        "**What we cannot take back.** For hygiene and safety, we cannot accept a fragrance that has been opened or used, unless it arrived faulty or damaged.",
+        "**How to start.** Message us on WhatsApp within 7 days with your order number, your name and what is wrong. For damaged, wrong or faulty items, please include a photo. We will confirm, then agree the exchange or refund with you.",
+        "**Please keep** the bottle and its box until we have confirmed your return."
+      ]
     },
     {
       "id": "contact",
