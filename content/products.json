@@ -12,7 +12,8 @@
           "label": "50 ML / 1.7 FL. OZ.",
           "price": 3499,
           "priceIsPlaceholder": false,
-          "available": true
+          "available": true,
+          "compareAt": 4499
         },
         {
           "ml": 100,
@@ -88,7 +89,8 @@
           "label": "50 ML / 1.7 FL. OZ.",
           "price": 2999,
           "priceIsPlaceholder": false,
-          "available": true
+          "available": true,
+          "compareAt": 3999
         },
         {
           "ml": 100,
@@ -163,7 +165,8 @@
           "label": "50 ML / 1.7 FL. OZ.",
           "price": 3999,
           "priceIsPlaceholder": false,
-          "available": true
+          "available": true,
+          "compareAt": 4999
         },
         {
           "ml": 100,
@@ -241,7 +244,8 @@
           "label": "50 ML / 1.7 FL. OZ.",
           "price": 3499,
           "priceIsPlaceholder": false,
-          "available": true
+          "available": true,
+          "compareAt": 4499
         },
         {
           "ml": 100,
@@ -322,7 +326,8 @@
           "label": "50 ML / 1.7 FL. OZ.",
           "price": 3999,
           "priceIsPlaceholder": false,
-          "available": true
+          "available": true,
+          "compareAt": 4999
         },
         {
           "ml": 100,
@@ -399,7 +404,8 @@
           "label": "50 ML / 1.7 FL. OZ.",
           "price": 2999,
           "priceIsPlaceholder": false,
-          "available": true
+          "available": true,
+          "compareAt": 3999
         },
         {
           "ml": 100,
