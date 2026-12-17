@@ -152,7 +152,7 @@
     var main = $("main");                                    // the slider is the first thing under the header
     if (slides.length && main) { var sl = buildSlider(slides); sl.classList.add("ss-top"); main.insertBefore(sl, main.firstChild); }
     document.documentElement.classList.remove("pre-slider");   // the real slider now holds that space
-    try { if (slides.length) localStorage.setItem("mun_bn", JSON.stringify({ d: slides[0].image, m: slides[0].mobile_image || slides[0].image })); else localStorage.removeItem("mun_bn"); } catch (e) {}
+    try { if (slides.length) localStorage.setItem("mun_bn", JSON.stringify({ d: slides[0].image, m: slides[0].mobile_image || slides[0].image })); else localStorage.setItem("mun_bn", "{}"); } catch (e) {}   // "{}" = last time there was no slider, so do not hold space for one
     if (blocks.length && before) {
       var sec = document.createElement("section"); sec.className = "shop-banners"; sec.setAttribute("aria-label", "Offers");
       blocks.forEach(function (b) {

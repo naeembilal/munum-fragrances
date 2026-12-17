@@ -870,10 +870,10 @@ h1{line-height:.98}
 .has-strip .ss-top .ss-arrow{top:calc(50% + 56px)}
 /* Wide screens: cap the slider so the opening section and prices stay near the first screen */
 @media (min-width:1100px){.ss-slide{aspect-ratio:auto;height:min(33.333vw,540px)}}
-/* Second visit onwards: keep the slider's space free while it loads, so nothing jumps */
-html.pre-slider main::before{content:"";display:block;background:var(--ink,#0e0d0c);height:calc(76px + 33.333vw)}
-@media (min-width:1100px){html.pre-slider main::before{height:calc(76px + min(33.333vw,540px))}}
-@media (max-width:640px){html.pre-slider main::before{height:calc(72px + 125vw)}}
+/* Keep the slider's space free while it loads, so nothing jumps */
+html.pre-slider main::before{content:"";display:block;box-sizing:content-box;padding-top:76px;aspect-ratio:3/1;background:var(--ink,#0e0d0c)}
+@media (min-width:1100px){html.pre-slider main::before{max-height:540px}}
+@media (max-width:640px){html.pre-slider main::before{padding-top:72px;aspect-ratio:4/5}}
 /* The opening section used to sit under the fixed header; below the slider that top space is just a dark gap, so tighten it */
 .shop-slider + .hero{padding-top:40px}
 .shop-slider + .hero::before{inset:20px}
