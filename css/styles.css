@@ -909,3 +909,9 @@ input[type=file]::file-selector-button:hover{background:var(--gold-deep);border-
 .ss-bar{background:rgba(14,13,12,.9);border:1px solid rgba(212,175,106,.45);box-shadow:0 6px 18px -6px rgba(14,13,12,.45);-webkit-backdrop-filter:none;backdrop-filter:none}
 .ss-arrow{background:rgba(14,13,12,.88);border:1px solid rgba(212,175,106,.5);box-shadow:0 6px 18px -6px rgba(14,13,12,.45)}
 .ss-dot::after{background:rgba(246,241,233,.5)}
+/* Full-screen slider: the banners are 16:9 now. From tablets up the slider fills the first screen under the header (never much taller than the picture (a few px of side crop at most), never shorter than ~48% of the width so the words are not cropped on very wide windows). Phones are unchanged. */
+@media (min-width:641px){
+  .ss-top{--hh:76px}.has-strip .ss-top{--hh:112px}
+  .ss-slide{aspect-ratio:auto;min-height:0;height:min(60vw,max(48vw,calc(100svh - var(--hh))))}
+  html.pre-slider main::before{aspect-ratio:auto;max-height:none;height:min(60vw,max(48vw,calc(100svh - 76px)))}
+}
