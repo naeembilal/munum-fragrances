@@ -861,3 +861,10 @@ h1{line-height:.98}
   .ss-btn{margin-left:0}
 }
 @media (prefers-reduced-motion:reduce){.ss-track{scroll-behavior:auto}}
+
+/* slider at the very top: its dark top padding sits behind the fixed header (+36px when the announcement strip shows) */
+.ss-top{padding-top:76px}
+.has-strip .ss-top{padding-top:112px}
+@media (max-width:640px){.ss-top{padding-top:72px}.has-strip .ss-top{padding-top:108px}}
+.ss-top .ss-arrow{top:calc(50% + 38px)}
+.has-strip .ss-top .ss-arrow{top:calc(50% + 56px)}

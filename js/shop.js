@@ -146,7 +146,8 @@
     var before = $("#collection");
     var slides = list.filter(function (b) { return b.position === "hero" && b.image && safeUrl(b.image); });
     var blocks = list.filter(function (b) { return b.position === "promo"; });
-    if (slides.length && before) before.parentNode.insertBefore(buildSlider(slides), before);
+    var main = $("main");                                    // the slider is the first thing under the header
+    if (slides.length && main) { var sl = buildSlider(slides); sl.classList.add("ss-top"); main.insertBefore(sl, main.firstChild); }
     if (blocks.length && before) {
       var sec = document.createElement("section"); sec.className = "shop-banners"; sec.setAttribute("aria-label", "Offers");
       blocks.forEach(function (b) {
