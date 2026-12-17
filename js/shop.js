@@ -76,6 +76,8 @@
         if (b.mobile_image && safeUrl(b.mobile_image)) { var so = el("source"); so.media = "(max-width:640px)"; so.srcset = b.mobile_image; media.appendChild(so); }
         var im = el("img", "ss-media"); im.src = b.image; im.alt = b.show_text === false ? b.title : ""; im.decoding = "async"; if (i) im.loading = "lazy";
         media.appendChild(im);
+        // wide, short windows show the whole picture (see .ss-slide::before in styles.css), with a blurred copy filling the sides
+        if (safeUrl(b.image)) s.style.setProperty("--ss-bg", 'url("' + String(b.image).replace(/["\\\r\n]/g, encodeURIComponent) + '")');
       }
       s.appendChild(media);
       var showText = b.show_text !== false, btn = b.link && b.button_text ? link(b.button_text, b.link) : null;
