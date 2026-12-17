@@ -808,3 +808,12 @@ h1{line-height:.98}
 }
 /* the order form and its thank-you panel use display:flex/block, which beats the hidden attribute: keep them hidden when asked */
 .order-form[hidden],.order-done[hidden]{display:none}
+
+/* cart: the automatic saving and the total after it */
+.subtotal[hidden]{display:none}
+.subtotal.saving,.subtotal.after{margin-bottom:.7rem}
+.subtotal.saving span{color:var(--gold);font-size:.92rem}
+.subtotal.saving b,.subtotal.after b{font-size:1.15rem;white-space:nowrap}
+.subtotal.saving b{color:var(--gold)}
+.subtotal.after{padding-top:.6rem;border-top:1px solid rgba(255,255,255,.14)}
+.subtotal.after b{font-size:1.5rem}
