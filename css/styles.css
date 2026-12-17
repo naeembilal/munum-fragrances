@@ -920,12 +920,12 @@ input[type=file]::file-selector-button:hover{background:var(--gold-deep);border-
   .ss-slide{height:min(60vw,max(420px,calc(100svh - var(--hh))))}
   html.pre-slider main::before{height:min(60vw,max(420px,calc(100svh - 76px)))}
 }
-@media (min-width:641px) and (min-aspect-ratio:39/20){
-  /* the sides continue the picture's own edge colours (its outer sixteenth, stretched outwards and mirrored), so the picture melts into the page instead of sitting in a box */
+@media (min-width:641px) and (min-aspect-ratio:19/10){
+  /* banners that have a wide (2.4:1) version are swapped to it by shop.js; any other banner falls back to this: the sides continue the picture's own edge colours (its outer sixteenth, stretched outwards and mirrored), so the picture melts into the page instead of sitting in a box */
   .ss-slide{background:var(--ink);isolation:isolate}
-  .ss-slide::before,.ss-slide::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;width:50%;background:var(--ss-bg) left center/1600% 100%;transform:scaleX(-1)}
-  .ss-slide::before{left:0}
-  .ss-slide::after{right:0;background-position:right center}
-  .ss-slide picture{position:relative;z-index:0;aspect-ratio:16/9;width:auto;margin:0 auto}
-  .ss-media{object-fit:cover}
+  .ss-slide:not(.has-wide)::before,.ss-slide:not(.has-wide)::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;width:50%;background:var(--ss-bg) left center/1600% 100%;transform:scaleX(-1)}
+  .ss-slide:not(.has-wide)::before{left:0}
+  .ss-slide:not(.has-wide)::after{right:0;background-position:right center}
+  .ss-slide:not(.has-wide) picture{position:relative;z-index:0;aspect-ratio:16/9;width:auto;margin:0 auto}
+  .ss-slide:not(.has-wide) .ss-media{object-fit:cover}
 }
