@@ -135,7 +135,8 @@
   }
 
   /* ---- banners ---- */
-  get("/api/banners").then(function (list) {
+  var preBanners = window.__bn && API === "https://admin.munumfragrances.com" ? window.__bn : null;   // started by index.html, in parallel with the page's own files
+  (preBanners ? preBanners.then(function (l) { return l || get("/api/banners"); }) : get("/api/banners")).then(function (list) {
     var strip = list.filter(function (b) { return b.position === "strip"; })[0];
     if (strip) {
       var bar = document.createElement("div"); bar.className = "shop-strip"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "Announcement");
@@ -148,6 +149,8 @@
     var blocks = list.filter(function (b) { return b.position === "promo"; });
     var main = $("main");                                    // the slider is the first thing under the header
     if (slides.length && main) { var sl = buildSlider(slides); sl.classList.add("ss-top"); main.insertBefore(sl, main.firstChild); }
+    document.documentElement.classList.remove("pre-slider");   // the real slider now holds that space
+    try { if (slides.length) localStorage.setItem("mun_bn", JSON.stringify({ d: slides[0].image, m: slides[0].mobile_image || slides[0].image })); else localStorage.removeItem("mun_bn"); } catch (e) {}
     if (blocks.length && before) {
       var sec = document.createElement("section"); sec.className = "shop-banners"; sec.setAttribute("aria-label", "Offers");
       blocks.forEach(function (b) {
@@ -161,7 +164,7 @@
       });
       before.parentNode.insertBefore(sec, before);
     }
-  }).catch(function () {});
+  }).catch(function () { document.documentElement.classList.remove("pre-slider"); });
 
   /* ---- contact form ---- */
   var dlg;
