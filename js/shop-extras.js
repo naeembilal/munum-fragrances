@@ -133,7 +133,7 @@
       var x = f.elements;
       if (!x.name.value.trim() || x.body.value.trim().length < 10) { err.textContent = "Please add your name and at least a sentence."; err.hidden = false; return; }
       busy = true; err.hidden = true;
-      post("/api/reviews", { product: id, rating: parseInt(x.rating.value, 10), name: x.name.value.trim(), email: x.email.value.trim() || null, title: x.title.value.trim() || null, body: x.body.value.trim(), website: x.website.value })
+      post("/api/reviews", { product: typeof id === "function" ? id() : id, rating: parseInt(x.rating.value, 10), name: x.name.value.trim(), email: x.email.value.trim() || null, title: x.title.value.trim() || null, body: x.body.value.trim(), website: x.website.value })
         .then(function (r) {
           busy = false;
           if (!r.ok) { err.textContent = firstError(r.body); err.hidden = false; return; }
@@ -141,6 +141,51 @@
         }).catch(function () { busy = false; err.textContent = "We could not send your review. Please try again."; err.hidden = false; });
     });
     return f;
+  }
+
+  /* ---------------- homepage reviews: latest approved reviews of every fragrance ---------------- */
+  // app.js hides #reviews (and its links) while there is nothing curated; it comes back here once the admin answers.
+  cfg.then(function () {
+    var sec = $("#reviews"), grid = $("#reviewGrid"); if (!sec || !grid || !features.reviews) return;
+    get("/api/reviews/recent").then(function (r) {
+      var list = r.reviews || [], sum = r.summary || {};
+      var line = el("p", "rev-summary", sum.count ? "★ " + sum.avg + " of 5 from " + sum.count + (sum.count === 1 ? " review" : " reviews") : "No reviews yet. Be the first.");
+      grid.parentNode.insertBefore(line, grid);
+      if (list.length) {
+        grid.textContent = ""; grid.classList.add("live");
+        list.forEach(function (v) {
+          var item = el("figure", "rev"), s = el("div", "stars", stars(v.rating)); s.setAttribute("role", "img"); s.setAttribute("aria-label", v.rating + " out of 5 stars");
+          item.appendChild(s);
+          if (v.title) item.appendChild(el("b", "rev-title", v.title));
+          item.appendChild(el("blockquote", null, v.body));
+          if (v.reply) item.appendChild(el("p", "pd-reply", "Munum: " + v.reply));
+          var cap = el("figcaption"); cap.appendChild(el("b", null, v.name + (v.verified ? " · verified buyer" : "")));
+          cap.appendChild(document.createTextNode(v.productName + " · " + v.date)); item.appendChild(cap);
+          grid.appendChild(item);
+        });
+      }
+      var open = el("button", "btn btn-gold rev-write", "Write a review"); open.type = "button"; open.addEventListener("click", openReview);
+      grid.parentNode.insertBefore(open, grid.nextSibling);
+      sec.hidden = false;
+      Array.prototype.forEach.call(document.querySelectorAll('a[href="#reviews"]'), function (a) { a.hidden = false; });
+    }).catch(function () {});
+  });
+  var revDlg;
+  function openReview() {
+    var products = window.PRODUCTS || []; if (!products.length) return;
+    if (!revDlg) {
+      revDlg = el("dialog", "drawer order"); revDlg.setAttribute("aria-labelledby", "revDlgTitle");
+      revDlg.innerHTML = '<div class="drawer-head"><h2 id="revDlgTitle">Write a review</h2><button class="close" type="button" data-close aria-label="Close">&times;</button></div><div class="drawer-body"></div>';
+      revDlg.addEventListener("click", function (e) { if (e.target === revDlg || e.target.closest("[data-close]")) revDlg.close(); });
+      document.body.appendChild(revDlg);
+    }
+    var body = $(".drawer-body", revDlg); body.textContent = "";
+    var pick = el("label", "rev-pick", "Which fragrance?"), sel = el("select");
+    products.forEach(function (p) { var o = el("option", null, p.name); o.value = p.id; sel.appendChild(o); });
+    pick.appendChild(sel);
+    var form = reviewForm(function () { return sel.value; });
+    form.insertBefore(pick, form.querySelector("label"));
+    body.appendChild(form); revDlg.showModal();
   }
 
   /* ---------------- journal (blog) ---------------- */

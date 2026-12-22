@@ -929,3 +929,11 @@ input[type=file]::file-selector-button:hover{background:var(--gold-deep);border-
   .ss-slide:not(.has-wide) picture{position:relative;z-index:0;aspect-ratio:16/9;width:auto;margin:0 auto}
   .ss-slide:not(.has-wide) .ss-media{object-fit:cover}
 }
+
+/* homepage reviews from the shop admin: centred so one or two cards don't hug the left edge */
+.rev-grid.live{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),320px));justify-content:center;align-items:start}
+.rev-grid.live .rev,.rev-grid.live .rev:nth-child(even){margin:0}
+.rev-grid.live blockquote,.rev-grid.live .rev-title{overflow-wrap:anywhere}
+.rev-title{color:var(--ivory)}
+.rev-summary{text-align:center;color:var(--gold);margin:0 0 1.6rem;letter-spacing:.04em}
+.rev-write{display:flex;margin:2rem auto 0}
