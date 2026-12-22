@@ -884,7 +884,7 @@
     var ex = $("#footExplore");
     if (ex && f.explore) {
       ex.innerHTML = "<h3>" + rich(f.exploreTitle || "Explore") + "</h3>" + f.explore.filter(function (x) {   // skip links to sections that are switched off
-        return !((x.url === "#reviews" && !PH.reviews.length) || (x.url === "#newsletter" && !B.orderApiUrl && !B.newsletterEndpoint && !(B.whatsappOptIn && B.whatsappNumber)));
+        return !((x.url === "#reviews" && !PH.reviews.length && !B.orderApiUrl) || (x.url === "#newsletter" && !B.orderApiUrl && !B.newsletterEndpoint && !(B.whatsappOptIn && B.whatsappNumber)));
       }).map(function (x) {
         return '<a href="' + esc(x.url || "#") + '">' + esc(x.label) + "</a>";
       }).join("");
