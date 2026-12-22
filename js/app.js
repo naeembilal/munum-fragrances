@@ -842,7 +842,7 @@
     function setActive() {
       ticking = false;
       var line = window.innerHeight * 0.35, cur = "";
-      secs.forEach(function (s) { if (s && s.getBoundingClientRect().top <= line) cur = s.id; });
+      secs.forEach(function (s) { if (s && !s.hidden && s.getBoundingClientRect().top <= line) cur = s.id; });
       links.forEach(function (a) { a.classList.toggle("active", a.getAttribute("href") === "#" + cur); });
     }
     window.addEventListener("scroll", function () {
