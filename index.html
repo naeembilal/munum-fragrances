@@ -25,12 +25,12 @@
 <link rel="preload" href="assets/fonts/cormorant.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/bottles/she-rules.webp" as="image" type="image/webp" fetchpriority="high">
-<link rel="stylesheet" href="css/styles.css?v=20261222a">
-<link rel="preload" href="js/app.js?v=20261222a" as="script">
+<link rel="stylesheet" href="css/styles.css?v=20261222b">
+<link rel="preload" href="js/app.js?v=20261222b" as="script">
 <script>/* start the content downloads now, in parallel with the stylesheet; js/data.js picks these up */window.__pre={};["settings","site","products","families","pages"].forEach(function(n){window.__pre[n]=fetch("content/"+n+".json",{cache:"no-cache"}).then(function(r){if(!r.ok)throw new Error(n+".json: HTTP "+r.status);return r.json()}).catch(function(e){if(n==="pages")return{pages:[]};throw e})});</script>
 <script>/* slider: ask for the banners now, and hold the slider's space (unless the last visit found no slider) and, from the second visit, start its first picture early */(function(){var d=document.documentElement;try{var c=JSON.parse(localStorage.getItem("mun_bn")||"null");if(!c||c.d){d.classList.add("pre-slider");setTimeout(function(){d.classList.remove("pre-slider")},5000)}if(c&&c.d&&/^https:\/\//.test(c.d)){[[c.d,"(min-width:641px) and (max-aspect-ratio:19/10)"],[c.d.replace(/-full\.webp/,"-wide.webp"),"(min-width:641px) and (min-aspect-ratio:19/10)"],[c.m||c.d,"(max-width:640px)"]].forEach(function(x){var l=document.createElement("link");l.rel="preload";l.as="image";l.href=x[0];l.media=x[1];document.head.appendChild(l)})}}catch(e){}window.__bn=fetch("https://admin.munumfragrances.com/api/banners",{headers:{Accept:"application/json"}}).then(function(r){return r.ok?r.json():null}).catch(function(){return null})})();</script>
 <script type="application/ld+json" id="ldData">{"@context":"https://schema.org","@type":"Organization","name":"Munum Fragrances","url":"https://munumfragrances.com/","logo":"https://munumfragrances.com/assets/logo-mark.png"}</script>
-<script src="js/data.js?v=20261222a" defer></script>
+<script src="js/data.js?v=20261222b" defer></script>
 </head>
 <body>
 <a class="skip" href="#collection">Skip to the collection</a>
